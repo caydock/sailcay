@@ -5,13 +5,13 @@
   </picture>
 </p>
 
-# SailCay Open Source
+# SailCay
 
 **English | [中文](./README.md)**
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)
 
-**Open-source, lightweight frontend-only B2B website template** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
+**Lightweight, frontend-only B2B website template** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
 
 > **Scope notice**  
 > This repository is the **lightweight frontend base template** only. It provides the base template styles and static storefront pages. It does **not** include inquiry persistence, email notifications, admin panel, MCP, authentication, database, file uploads or other backend capabilities.  
@@ -20,7 +20,7 @@
 
 ## Template screenshots
 
-![SailCay open-source template homepage](docs/screenshots/home.webp)
+![SailCay homepage](docs/screenshots/home.webp)
 
 | Product catalog | Product detail |
 | --- | --- |
@@ -28,7 +28,7 @@
 
 ![RFQ inquiry list](docs/screenshots/inquiry.webp)
 
-> Screenshots show the SailCay B2B template pages with sample data; this open-source repository ships the same base storefront style. Admin, inquiry persistence, email and MCP are available in SailCay Pro only.
+> Screenshots show the SailCay B2B template pages with sample data; this repository ships the same base storefront style. Admin, inquiry persistence, email and MCP are available in SailCay Pro only.
 
 ## What is included
 

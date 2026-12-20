@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# SailCay 开源版
+# SailCay
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)
 
@@ -14,13 +14,13 @@
 **中文 | [English](./README.en.md)**
 
 > **范围说明**  
-> 本仓库是 **SailCay 开源轻量前台模板**，只提供基础模板样式和静态前台页面，**不包含**询盘持久化、邮件通知、后台管理、MCP、登录认证、数据库、文件上传等后端能力。  
+> 本仓库是 **SailCay 轻量前台模板**，只提供基础模板样式和静态前台页面，**不包含**询盘持久化、邮件通知、后台管理、MCP、登录认证、数据库、文件上传等后端能力。  
 > 想体验完整版（前台 + 后台 + RFQ 收件箱 + 邮件 + MCP + 多主题切换）：**[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
 > 官网：[https://sail.caydock.com](https://sail.caydock.com) · 联系邮箱：[sail@caydock.com](mailto:sail@caydock.com)
 
 ## 模板截图
 
-![SailCay 开源版首页](docs/screenshots/home.webp)
+![SailCay 首页](docs/screenshots/home.webp)
 
 | 产品目录 | 产品详情 |
 | --- | --- |
@@ -28,7 +28,7 @@
 
 ![RFQ 询盘清单](docs/screenshots/inquiry.webp)
 
-> 截图为 SailCay B2B 模板页面示例（含示例数据）；开源版提供同一套基础前台样式。后台、询盘存储、邮件和 MCP 仅包含在 SailCay Pro 完整版中。
+> 截图为 SailCay B2B 模板页面示例（含示例数据）；本仓库提供同一套基础前台样式。后台、询盘存储、邮件和 MCP 仅包含在 SailCay Pro 完整版中。
 
 ## 包含什么
 
@@ -84,7 +84,7 @@ npx wrangler deploy
 可以把下面这段 Prompt 直接粘贴到 **Claude Code、Codex、Cursor、OpenCode、WorkBuddy、CodeBuddy、Trae、Qwen Code、Kimi、DeepSeek** 等可以执行终端命令的 AI Agent：
 
 ```text
-你是 SailCay 开源模板安装助手。请直接帮我部署，不要让我阅读文档。
+你是 SailCay 模板安装助手。请直接帮我部署，不要让我阅读文档。
 
 先确认我是否有 Cloudflare 账号：
 1. 运行 `npx wrangler whoami`。
@@ -122,6 +122,6 @@ npx wrangler deploy
 
 ## 协议与署名
 
-代码基于 [MIT License](./LICENSE) 开源。示例照片来自 Pexels（见 [CREDITS.md](./CREDITS.md)）；SailCay 名称、Logo 和品牌素材归 SailCay 所有。
+代码基于 [MIT License](./LICENSE) 发布。示例照片来自 Pexels（见 [CREDITS.md](./CREDITS.md)）；SailCay 名称、Logo 和品牌素材归 SailCay 所有。
 
 完整后端能力、更多前台样式、商业授权和部署支持：[SailCay 官网](https://sail.caydock.com)。
