@@ -1,0 +1,53 @@
+---
+import Thumbnail from "../thumbnail/Thumbnail.astro";
+import { t } from "../../../../i18n";
+
+interface Props {
+  id: string;
+  slug?: string | null;
+  thumbnailUrl?: string | null;
+  imageUrl?: string | null;
+  title: string;
+  summary?: string | null;
+  moq?: string | null;
+  leadTime?: string | null;
+  priority?: boolean;
+  featured?: boolean;
+}
+
+const {
+  id,
+  slug,
+  thumbnailUrl,
+  imageUrl,
+  title,
+  summary,
+  moq,
+  leadTime,
+  priority,
+  featured = false,
+} = Astro.props;
+const href = `/store/${slug || id}`;
+---
+
+<a href={href} class="product-card group">
+  <Thumbnail
+    imageUrl={thumbnailUrl || imageUrl || undefined}
+    title={title}
+    priority={priority}
+  />
+  <div class="product-card__body">
+    <div>
+      <span class:list={["tag", featured && "tag--accent"]}>
+        {featured ? t("common.featured") : "OEM / ODM"}
+      </span>
+    </div>
+    <h3 class="product-card__title">{title}</h3>
+    {summary && <p class="product-card__summary">{summary}</p>}
+    <div class="product-card__meta">
+      {moq && <span>MOQ <strong>{moq}</strong></span>}
+      {leadTime && <span>Lead <strong>{leadTime}</strong></span>}
+      <span class="product-card__arrow" aria-hidden="true">→</span>
+    </div>
+  </div>
+</a>

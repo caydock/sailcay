@@ -1,0 +1,44 @@
+---
+import type { BreadcrumbCrumb } from "@lib/breadcrumbs";
+
+interface Props {
+  items: BreadcrumbCrumb[];
+  /** Parent already has `.page-width` — avoid double horizontal padding. */
+  inset?: boolean;
+}
+
+const { items, inset = false } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav
+      class:list={["breadcrumbs", !inset && "page-width", inset && "breadcrumbs--inset"]}
+      aria-label="Breadcrumb"
+    >
+      <ol class="breadcrumbs__list">
+        {items.map((item, index) => {
+          const isLast = index === items.length - 1;
+          return (
+            <li class="breadcrumbs__item">
+              {index > 0 && (
+                <span class="breadcrumbs__sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+              {item.href && !isLast ? (
+                <a class="breadcrumbs__link" href={item.href}>
+                  {item.name}
+                </a>
+              ) : (
+                <span class="breadcrumbs__current" aria-current="page">
+                  {item.name}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  )
+}

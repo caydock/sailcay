@@ -1,0 +1,237 @@
+---
+/**
+ * Header: brand lockup, primary nav, inquiry count + quote CTA.
+ * Pure Astro markup + a small vanilla script (no React on the storefront).
+ */
+import { publicConfig } from "@config/public";
+import { t } from "../../../i18n";
+
+const navLinks = [
+  { href: "/", label: t("nav.home") },
+  { href: "/store", label: t("nav.products") },
+  { href: "/page/oem-odm", label: t("nav.capabilities") },
+  { href: "/page/about", label: t("nav.about") },
+  { href: "/blog", label: t("nav.blog") },
+  { href: "/contact", label: t("nav.contact") },
+];
+---
+
+<header class="site-header" data-site-header data-hidden="false">
+  <div class="page-width site-header__inner">
+    <a
+      href="/"
+      class="site-brand"
+      aria-label={`${publicConfig.brand.name} home`}
+    >
+      <img
+        class="site-brand__mark"
+        src="/logos/logo-mark.svg"
+        alt=""
+        width="42"
+        height="32"
+      />
+      <span class="site-brand__name">{publicConfig.brand.name}</span>
+    </a>
+
+    <div class="site-header__right">
+      <nav class="site-nav" aria-label="Primary">
+        {
+          navLinks.map((link) => (
+            <a href={link.href} class="site-nav__link">
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="site-header__actions">
+        <button
+          type="button"
+          class="inquiry-trigger"
+          data-inquiry-trigger
+          aria-label={t("nav.inquiryListWithCount", { count: 0 })}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 5h16v12H8l-4 3V5z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"></path>
+            <path
+              d="M8 9h8M8 13h5"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+          </svg>
+          <span class="hidden sm:inline">{t("nav.inquiryList")}</span>
+          <span
+            class="inquiry-trigger__count"
+            data-inquiry-count
+            aria-live="polite"
+            aria-atomic="true">0</span
+          >
+        </button>
+
+        <a href="/inquiry" class="btn btn-primary site-header__cta">
+          {t("nav.getQuote")}
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button
+          type="button"
+          class="site-header__burger"
+          data-menu-toggle
+          aria-label={t("nav.openMenu")}
+          aria-expanded="false"
+          aria-controls="site-mobile-menu"
+        >
+          <svg
+            class="site-header__burger-open"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 7h16M4 12h16M4 17h16"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+          </svg>
+          <svg
+            class="site-header__burger-close"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="site-mobile-menu"
+    id="site-mobile-menu"
+    role="dialog"
+    aria-label="Menu"
+    data-mobile-menu
+    hidden
+  >
+    <nav class="site-mobile-menu__links">
+      {
+        navLinks.map((link) => (
+          <a href={link.href} class="site-mobile-menu__link" data-mobile-link>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <a href="/inquiry" class="btn btn-primary w-full" data-mobile-link>
+      {t("nav.getQuote")}
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</header>
+
+<script>
+  import {
+    $inquiryCount,
+    initInquiry,
+    toggleInquirySidebar,
+  } from "@lib/stores/inquiry";
+  import { t } from "../../../i18n";
+
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const menuToggle =
+    document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const mobileMenu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+  const countEl = document.querySelector<HTMLElement>("[data-inquiry-count]");
+  const inquiryTrigger = document.querySelector<HTMLButtonElement>(
+    "[data-inquiry-trigger]",
+  );
+
+  initInquiry();
+
+  const syncCount = (count: number) => {
+    if (countEl) countEl.textContent = String(count);
+    inquiryTrigger?.setAttribute(
+      "aria-label",
+      t("nav.inquiryListWithCount", { count }),
+    );
+  };
+  syncCount($inquiryCount.get());
+  $inquiryCount.subscribe(syncCount);
+
+  inquiryTrigger?.addEventListener("click", () => {
+    toggleInquirySidebar();
+  });
+
+  const setMenuOpen = (open: boolean) => {
+    if (!menuToggle || !mobileMenu) return;
+    mobileMenu.hidden = !open;
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute(
+      "aria-label",
+      open ? t("nav.closeMenu") : t("nav.openMenu"),
+    );
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+
+  menuToggle?.addEventListener("click", () => {
+    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  mobileMenu
+    ?.querySelectorAll<HTMLAnchorElement>("[data-mobile-link]")
+    .forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+    }
+  });
+
+  let lastY = window.scrollY;
+  const updateScrollState = () => {
+    const y = window.scrollY;
+    header?.setAttribute(
+      "data-hidden",
+      y > lastY && y > 120 ? "true" : "false",
+    );
+    lastY = y;
+  };
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  updateScrollState();
+</script>
+
+<style>
+  .site-header__burger-open,
+  .site-header__burger-close {
+    display: none;
+  }
+
+  .site-header__burger[aria-expanded="false"] .site-header__burger-open {
+    display: block;
+  }
+
+  .site-header__burger[aria-expanded="true"] .site-header__burger-close {
+    display: block;
+  }
+</style>

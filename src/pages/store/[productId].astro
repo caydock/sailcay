@@ -1,0 +1,548 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { listProducts, retrieveProduct, listProductFaqs } from "@lib/demo-store";
+import { renderMarkdown } from "@lib/blog";
+import { buildMediaUrl } from "@lib/media";
+import { productLd } from "@lib/seo/jsonld";
+import ImageCarouselWrapper from "@modules/products/components/product-details/image-carousel/ImageCarouselWrapper.astro";
+import InquiryActions from "@modules/products/components/product-details/InquiryActions.astro";
+import ProductAttributes from "@modules/products/components/product-details/ProductAttributes.astro";
+import ProductDetailGallery from "@modules/products/components/product-details/ProductDetailGallery.astro";
+import ProductPreview from "@modules/products/components/product-preview/ProductPreview.astro";
+import FaqAccordion from "@modules/common/FaqAccordion.astro";
+import { getStoreSettings } from "@lib/store-settings";
+import { publicConfig } from "@config/public";
+import { t } from "../../i18n";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return listProducts().map((product) => ({
+    params: { productId: product.slug || product.id },
+  }));
+}
+
+const productId = Astro.params.productId;
+if (!productId) return Astro.redirect("/not-found");
+
+const found = retrieveProduct(productId);
+const product = found && found.status === "published" ? found : undefined;
+const notFound = !product;
+let error: Error | undefined;
+
+const storeSettings = await getStoreSettings();
+const images = (product?.images ?? []).map((img) => ({ url: buildMediaUrl(img.url) }));
+const thumbnailUrl = product?.thumbnail
+  ? buildMediaUrl(product.thumbnail)
+  : (images[0]?.url ?? null);
+const descriptionHtml = product?.description
+  ? renderMarkdown(product.description)
+  : "";
+
+const canonicalUrl = new URL(
+  `/store/${product?.slug ?? productId}`,
+  Astro.site ?? publicConfig.site.url,
+).href;
+
+const allProducts = listProducts();
+const sameCategory = allProducts.filter(
+  (p) => p.id !== product?.id && product?.categoryId && p.categoryId === product.categoryId,
+);
+const others = allProducts.filter(
+  (p) => p.id !== product?.id && !sameCategory.some((s) => s.id === p.id),
+);
+const related = [...sameCategory, ...others].slice(0, 3);
+
+const productFaqs = product
+  ? listProductFaqs(product.id).map((f) => ({
+      id: f.id,
+      question: f.question,
+      answer: f.answer,
+      category: f.category,
+    }))
+  : [];
+
+const seoBlocks: Array<Record<string, unknown>> = [];
+if (product) {
+  seoBlocks.push(
+    productLd({
+      product: {
+        id: product.id,
+        title: product.title,
+        description: product.summary || product.description,
+        slug: product.slug,
+        updatedAt: product.updatedAt,
+        material: product.material,
+        originCountry: product.originCountry,
+        type: product.type,
+        sku: product.id,
+      },
+      canonicalUrl,
+      images: images.map((img) => ({ url: img.url, alt: product?.title ?? null })),
+      storeName: storeSettings.storeName,
+    }),
+  );
+}
+
+const pageDescription =
+  product?.summary?.trim() ||
+  product?.description?.trim()?.slice(0, 180) ||
+  (product?.title ? `${product.title} — ${storeSettings.storeName}` : undefined);
+
+const breadcrumbs = product
+  ? [
+      { name: t("nav.home"), href: "/" },
+      { name: t("nav.products"), href: "/store" },
+      ...(product.category
+        ? [{ name: product.category.title, href: `/store/categories/${product.category.slug}` }]
+        : []),
+      { name: product.title },
+    ]
+  : undefined;
+---
+
+<Layout
+  title={product?.title ?? t("product.notFound")}
+  description={pageDescription}
+  image={product?.thumbnail ?? undefined}
+  type="product"
+  jsonLd={seoBlocks}
+  breadcrumbs={breadcrumbs}
+>
+  {notFound && (
+    <div class="page-width py-20 text-center">
+      <p class="eyebrow" style="justify-content:center">404</p>
+      <h1 class="section-heading mt-4">{t("product.notFound")}</h1>
+      <p class="mt-4 opacity-70">{t("product.notFoundBody")}</p>
+      <a class="btn btn-primary mt-8" href="/store">{t("product.backToProducts")}</a>
+    </div>
+  )}
+  {error && !notFound && <p class="page-width py-6 text-accent">{error.message}</p>}
+
+  {product && (
+    <>
+      <section class="page-width product-shell">
+        <div class="product-grid">
+          <div class="product-gallery-wrap">
+            <div class="product-gallery-frame">
+              <ImageCarouselWrapper images={images} alt={product.title ?? "Product image"} />
+            </div>
+            <div class="product-gallery-caption">
+              <span>REF. {product.slug.toUpperCase()}</span>
+              <span>OEM / ODM AVAILABLE</span>
+            </div>
+          </div>
+
+          <div class="product-info">
+            <div class="product-info__eyebrow-row">
+              {product.category ? (
+                <a class="eyebrow" href={`/store/categories/${product.category.slug}`}>
+                  {product.category.title}
+                </a>
+              ) : (
+                <p class="eyebrow">Product</p>
+              )}
+              {product.featured === 1 && <span class="tag tag--accent">{t("common.featured")}</span>}
+            </div>
+
+            <h1 class="product-info__title">{product.title}</h1>
+            {product.summary && <p class="product-info__summary">{product.summary}</p>}
+
+            <ul class="product-facts">
+              {product.moq && (
+                <li>
+                  <span>MOQ</span>
+                  <strong>{product.moq}</strong>
+                </li>
+              )}
+              {product.leadTime && (
+                <li>
+                  <span>Lead time</span>
+                  <strong>{product.leadTime}</strong>
+                </li>
+              )}
+              <li>
+                <span>Customization</span>
+                <strong>OEM / ODM</strong>
+              </li>
+            </ul>
+
+            <InquiryActions
+              productId={product.id}
+              slug={product.slug}
+              title={product.title}
+              thumbnail={thumbnailUrl}
+            />
+            <p class="product-info__note">{t("product.priceNote")}</p>
+
+            <ul class="product-assurances">
+              <li>Factory-direct quotation</li>
+              <li>Reply within 1 business day</li>
+              <li>Samples available on request</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-width product-detail-section">
+        <div class="product-detail-grid">
+          <div class="product-overview">
+            <p class="eyebrow eyebrow--ink">Overview</p>
+            <h2 class="product-block-title">Built to your specifications</h2>
+            {descriptionHtml ? (
+              <div class="prose product-prose" set:html={descriptionHtml} />
+            ) : (
+              <p class="prose">{product.summary}</p>
+            )}
+          </div>
+          <div class="product-specs-wrap">
+            <p class="eyebrow eyebrow--ink">Spec sheet</p>
+            <h2 class="product-block-title">Specifications</h2>
+            <ProductAttributes
+              material={product.material}
+              origin_country={product.originCountry}
+              type={product.type ? { value: product.type } : null}
+              weight={product.weight}
+              moq={product.moq}
+              leadTime={product.leadTime}
+              packaging={product.packaging}
+              specs={product.specs}
+              certifications={product.certifications}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="page-width product-photo-cta">
+        <div class="product-photo-cta__media">
+          <img
+            src="/images/site/engineering-team.webp"
+            alt="Our engineering team operating CNC machinery"
+            width="1200"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="product-photo-cta__body">
+          <p class="eyebrow eyebrow--ink">Custom manufacturing</p>
+          <h2 class="product-block-title">Need a custom logo, color or packaging?</h2>
+          <p class="product-photo-cta__copy">
+            Send us your target price, quantity and artwork. We handle samples, tooling and mass
+            production — and share inspection photos before shipment.
+          </p>
+          <ul class="product-photo-cta__points">
+            <li>Private-label logo &amp; color matching</li>
+            <li>Custom packaging, manuals &amp; barcodes</li>
+            <li>Pre-production samples before mass production</li>
+          </ul>
+          <a class="btn btn-primary" href="/inquiry">Start an OEM / ODM inquiry <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <ProductDetailGallery images={images} alt={product.title ?? "Product image"} />
+
+      {productFaqs.length > 0 && (
+        <div class="page-width product-faq-section">
+          <FaqAccordion items={productFaqs} title="FAQ" />
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <section class="page-width product-related">
+          <div class="product-related__head">
+            <div>
+              <p class="eyebrow">More from the catalog</p>
+              <h2 class="product-block-title">{t("product.relatedTitle")}</h2>
+            </div>
+            <a class="product-related__link" href="/store">
+              {t("nav.products")} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul class="product-related__grid">
+            {related.map((item, index) => (
+              <li>
+                <ProductPreview
+                  id={item.id}
+                  slug={item.slug}
+                  thumbnailUrl={item.thumbnail ? buildMediaUrl(item.thumbnail) : undefined}
+                  imageUrl={item.images?.[0]?.url ? buildMediaUrl(item.images[0].url) : undefined}
+                  title={item.title}
+                  summary={item.summary}
+                  moq={item.moq}
+                  leadTime={item.leadTime}
+                  priority={index === 0}
+                  featured={item.featured === 1}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
+</Layout>
+
+<style>
+  .product-shell {
+    padding-top: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+  .product-grid {
+    display: grid;
+    gap: 2.25rem;
+  }
+  @media (min-width: 980px) {
+    .product-grid {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 3.75rem;
+      align-items: start;
+    }
+  }
+  .product-gallery-wrap {
+    min-width: 0;
+  }
+  .product-gallery-frame {
+    position: relative;
+    padding: 0.85rem;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+  }
+  .product-gallery-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0.15rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .product-info__eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .product-info__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.3vw, 3.65rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .product-info__summary {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+    max-width: 38rem;
+  }
+  .product-facts {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    margin: 0.4rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .product-facts li {
+    display: grid;
+    gap: 0.22rem;
+    padding: 0.95rem 1rem 0.95rem 0;
+  }
+  .product-facts li + li {
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-border);
+  }
+  .product-facts span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .product-facts strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .product-info__note {
+    margin: -0.35rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+  }
+  .product-assurances {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.35rem;
+    margin: 0.15rem 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .product-assurances li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .product-assurances li::before {
+    content: "";
+    width: 0.38rem;
+    height: 0.38rem;
+    background: var(--color-accent);
+  }
+  .product-detail-section {
+    padding-top: 4.5rem;
+  }
+  .product-detail-grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+  @media (min-width: 980px) {
+    .product-detail-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+      gap: 4rem;
+    }
+  }
+  .product-block-title {
+    margin: 0.9rem 0 1.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.6vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .product-prose {
+    max-width: 38rem;
+  }
+  .product-specs-wrap {
+    min-width: 0;
+  }
+  .product-photo-cta {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+  @media (min-width: 900px) {
+    .product-photo-cta {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 3rem;
+    }
+  }
+  .product-photo-cta__media {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-dark);
+  }
+  .product-photo-cta__media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .product-photo-cta__copy {
+    margin: 0 0 1.2rem;
+    max-width: 36rem;
+    line-height: 1.75;
+    color: var(--color-ink-soft);
+  }
+  .product-photo-cta__points {
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    font-size: 0.92rem;
+    color: var(--color-ink);
+  }
+  .product-photo-cta__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .product-photo-cta__points li::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-top: 0.38rem;
+    flex-shrink: 0;
+    background: var(--color-accent);
+  }
+  .product-faq-section {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .product-faq-section :global(.faq-category-section) {
+    max-width: 52rem;
+  }
+  .product-related {
+    padding-top: 4rem;
+  }
+  .product-related__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .product-related__head .product-block-title {
+    margin-bottom: 0;
+  }
+  .product-related__link {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.2rem;
+  }
+  .product-related__link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .product-related__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .product-related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 980px) {
+    .product-related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+</style>

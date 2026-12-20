@@ -1,0 +1,151 @@
+---
+import {
+  DEFAULT_STORE_SETTINGS,
+  getStoreSettings,
+  socialLinksFromSettings,
+  type StoreSettingsPublic,
+} from "@lib/store-settings";
+import {
+  OFFICIAL_CONTACT_URL,
+  OFFICIAL_REPO_URL,
+  OFFICIAL_SITE_URL_WITH_UTM,
+} from "@config/official";
+import { t } from "../../../i18n";
+
+const currentYear = new Date().getFullYear();
+
+const settings: StoreSettingsPublic = await getStoreSettings();
+
+const socialLinks = socialLinksFromSettings(settings);
+const storeName = settings.storeName || DEFAULT_STORE_SETTINGS.storeName;
+const tagline = settings.tagline || DEFAULT_STORE_SETTINGS.tagline || "";
+
+const exploreLinks = [
+  { href: "/", label: t("nav.home") },
+  { href: "/store", label: t("nav.products") },
+  { href: "/page/oem-odm", label: t("footer.oem") },
+  { href: "/blog", label: t("nav.blog") },
+  { href: "/faq", label: t("nav.faq") },
+];
+
+const companyLinks = [
+  { href: "/page/about", label: t("footer.about") },
+  { href: "/page/quality", label: t("footer.quality") },
+  { href: "/contact", label: t("footer.contactLink") },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms of service" },
+  { href: "/sitemap.xml", label: "Sitemap" },
+];
+---
+
+<footer class="site-footer">
+  <div class="page-width site-footer__top">
+    <div class="site-footer__brand">
+      <p class="site-footer__logo">
+        <img
+          class="site-footer__logo-mark"
+          src="/logos/logo-mark.svg"
+          alt=""
+          width="42"
+          height="42"
+        />
+        <span>{storeName}</span>
+      </p>
+      {tagline && <p class="site-footer__tagline">{tagline}</p>}
+      {
+        socialLinks.length > 0 && (
+          <ul class="site-footer__social" aria-label="Social media">
+            {socialLinks.map((link) => (
+              <li>
+                <a
+                  class="site-footer__social-link"
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <nav aria-label="Explore">
+      <p class="site-footer__title">{t("footer.explore")}</p>
+      <ul class="site-footer__list">
+        {
+          exploreLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label="Company">
+      <p class="site-footer__title">{t("footer.company")}</p>
+      <ul class="site-footer__list">
+        {
+          companyLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__contact">
+      <p class="site-footer__title">{t("footer.contact")}</p>
+      <ul class="site-footer__list">
+        {
+          settings.contactEmail && (
+            <li>
+              <span class="site-footer__label">{t("footer.email")}</span>
+              <a href={`mailto:${settings.contactEmail}`}>
+                {settings.contactEmail}
+              </a>
+            </li>
+          )
+        }
+        {
+          settings.phone && (
+            <li>
+              <span class="site-footer__label">{t("footer.phone")}</span>
+              <span>{settings.phone}</span>
+            </li>
+          )
+        }
+        {
+          settings.address && (
+            <li>
+              <span class="site-footer__label">{t("footer.address")}</span>
+              <span>{settings.address}</span>
+            </li>
+          )
+        }
+      </ul>
+      <p class="site-footer__hint">
+        {settings.supportHours || t("footer.responseTime")}
+      </p>
+      <a class="btn btn-primary site-footer__cta" href="/inquiry"
+        >{t("footer.requestQuote")} →</a
+      >
+    </div>
+  </div>
+
+  <div class="page-width site-footer__bottom">
+    <p>&copy; {currentYear} {storeName}. {t("footer.rights")}</p>
+    <span class="site-footer__admin">
+      <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">Official site ↗</a>
+      ·
+      <a href={OFFICIAL_CONTACT_URL} target="_blank" rel="noopener noreferrer">Get the full template</a>
+      ·
+      <a href={OFFICIAL_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+    </span>
+  </div>
+  <div class="site-footer__ghost" aria-hidden="true">{storeName}</div>
+</footer>

@@ -1,0 +1,89 @@
+---
+import Layout from "@layouts/Layout.astro";
+import FaqAccordion from "@modules/common/FaqAccordion.astro";
+import { listPublishedFaqs } from "@lib/demo-store";
+
+export const prerender = true;
+
+const items = listPublishedFaqs().map((item) => ({
+  id: item.id,
+  question: item.question,
+  answer: item.answer,
+  category: item.category,
+}));
+
+const grouped = items.reduce<Record<string, typeof items>>((acc, item) => {
+  const cat = item.category || "general";
+  if (!acc[cat]) acc[cat] = [];
+  acc[cat].push(item);
+  return acc;
+}, {});
+
+const categoryLabels: Record<string, string> = {
+  general: "General",
+  ordering: "Ordering & MOQ",
+  samples: "Samples",
+  oem: "OEM / ODM",
+  quality: "Quality & Certifications",
+  shipping: "Shipping & Delivery",
+  payment: "Payment & Terms",
+  products: "Products",
+};
+---
+
+<Layout
+  title="FAQ"
+  description="Answers to common questions about MOQ, samples, OEM/ODM customization, quality, shipping and payment terms."
+>
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/workshop-tools.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Support / Buyer guide</p>
+      <h1 class="page-hero__title">Frequently asked questions</h1>
+      <p class="page-hero__lede">
+        Everything buyers usually ask before sending an RFQ — MOQ, samples, OEM/ODM, quality,
+        shipping and payment terms.
+      </p>
+    </div>
+  </section>
+
+  <div class="page-width py-8 md:py-12">
+    <div class="faq-page">
+      {items.length === 0 && (
+        <p class="py-10 text-center opacity-60">No FAQs have been added yet.</p>
+      )}
+      {Object.entries(grouped).map(([cat, catItems], i) => (
+        <div class="faq-category-section">
+          <p class="faq-category-num">{String(i + 1).padStart(2, "0")}</p>
+          <FaqAccordion items={catItems} title={categoryLabels[cat] || cat} />
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .faq-page {
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+  .faq-category-section {
+    display: grid;
+    gap: 0.35rem;
+    grid-template-columns: 1fr;
+    padding-bottom: 2.25rem;
+  }
+  @media (min-width: 860px) {
+    .faq-category-section {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+  .faq-category-num {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+</style>

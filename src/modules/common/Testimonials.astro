@@ -1,0 +1,63 @@
+---
+/**
+ * Testimonials — customer quotes in a compact card grid (Astro only).
+ */
+export interface Testimonial {
+  id: string;
+  authorName: string;
+  authorTitle: string | null;
+  body: string;
+  rating: number | null;
+}
+
+interface Props {
+  items?: Testimonial[];
+}
+
+const { items = [] } = Astro.props as Props;
+---
+
+{
+  items.length > 0 && (
+    <section class="testimonials">
+      <p class="testimonials__note">
+        Sample demo content — replace with real customer feedback before launch.
+      </p>
+      <div class="testimonials__grid">
+        {items.map((item) => (
+          <article class="testimonials__card">
+            {item.rating != null && item.rating > 0 && (
+              <div
+                class="testimonials__stars"
+                aria-label={`${item.rating} out of 5 stars`}
+              >
+                {"★".repeat(item.rating)}
+                {"☆".repeat(5 - item.rating)}
+              </div>
+            )}
+            <blockquote class="testimonials__quote">
+              &ldquo;{item.body}&rdquo;
+            </blockquote>
+            <div class="testimonials__author">
+              <span class="testimonials__name">{item.authorName}</span>
+              {item.authorTitle && (
+                <span class="testimonials__title">{item.authorTitle}</span>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .testimonials__note {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+</style>

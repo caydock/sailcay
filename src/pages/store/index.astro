@@ -1,0 +1,67 @@
+---
+import Layout from "@layouts/Layout.astro";
+import {
+  listProducts,
+  listCollectionsForStorefront,
+  listRootCategoriesForStorefront,
+} from "@lib/demo-store";
+import { toStoreListItems } from "@lib/store-catalog";
+import StoreListing from "@modules/products/components/StoreListing.astro";
+import { t } from "../../i18n";
+
+export const prerender = true;
+
+const products = listProducts();
+const collections = listCollectionsForStorefront();
+const categories = listRootCategoriesForStorefront();
+let error: Error | undefined;
+const listItems = toStoreListItems(products);
+---
+
+<Layout
+  title={t("nav.products")}
+  description="Explore our factory-direct product catalog — filter by category, material and type, then request a quote online."
+>
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/factory-floor.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Catalog / {String(listItems.length).padStart(2, "0")} products</p>
+      <h1 class="page-hero__title">Products</h1>
+      <p class="page-hero__lede">
+        Factory-direct catalog for global buyers. Browse by category or material, then send a single RFQ for all products.
+      </p>
+    </div>
+  </section>
+
+  <div class="page-width py-8 md:py-10">
+    {categories.length > 0 && (
+      <nav class="mb-6 flex flex-wrap gap-2" aria-label="Categories">
+        {categories.map((c) => (
+          <a href={`/store/categories/${c.slug}`} class="chip">
+            {c.title}
+            <span class="chip__count">({c.productCount})</span>
+          </a>
+        ))}
+      </nav>
+    )}
+
+    {collections.length > 0 && (
+      <nav class="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Collections">
+        {collections.map((c) => (
+          <a
+            href={`/store/collections/${c.slug}`}
+            class="border-b border-ink/25 pb-0.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] transition-colors hover:border-accent hover:text-accent"
+          >
+            {c.title}
+            <span class="opacity-50"> ({c.productCount})</span>
+          </a>
+        ))}
+      </nav>
+    )}
+
+    {error && <p class="mb-6 text-center text-accent">{error.message}</p>}
+
+    {!error && (
+      <StoreListing products={listItems} initialQuery={Astro.url.search.slice(1)} />
+    )}
+  </div>
+</Layout>

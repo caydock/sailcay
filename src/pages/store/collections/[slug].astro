@@ -1,0 +1,68 @@
+---
+import Layout from "@layouts/Layout.astro";
+import {
+  getCollectionBySlug,
+  listCollectionsForStorefront,
+  listPublishedProducts,
+} from "@lib/demo-store";
+import { toStoreListItems } from "@lib/store-catalog";
+import StoreListing from "@modules/products/components/StoreListing.astro";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return listCollectionsForStorefront().map((collection) => ({
+    params: { slug: collection.slug },
+  }));
+}
+
+const slug = Astro.params.slug ?? "";
+const collection = getCollectionBySlug(slug);
+const products = collection ? listPublishedProducts({ collectionSlug: slug }) : [];
+const allCollections = listCollectionsForStorefront();
+let error: Error | undefined;
+const listItems = toStoreListItems(products);
+const breadcrumbs = collection
+  ? [
+      { name: "Home", href: "/" },
+      { name: "Products", href: "/store" },
+      { name: "Collections", href: "/store/collections" },
+      { name: collection.title },
+    ]
+  : undefined;
+---
+
+<Layout
+  title={collection ? `${collection.title} — Products` : "Products"}
+  description={collection?.description?.trim() || `Browse the ${collection?.title ?? ""} collection.`}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/warehouse-logistics.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Collection / {String(listItems.length).padStart(2, "0")} products</p>
+      <h1 class="page-hero__title">{collection?.title ?? "Products"}</h1>
+      {collection?.description?.trim() && <p class="page-hero__lede">{collection.description}</p>}
+    </div>
+  </section>
+
+  <div class="page-width py-8 md:py-10">
+    {allCollections.length > 1 && (
+      <nav class="mb-8 flex flex-wrap gap-2" aria-label="Collections">
+        {allCollections.map((c) => (
+          <a
+            href={`/store/collections/${c.slug}`}
+            class:list={["chip", c.slug === slug && "chip--active"]}
+          >
+            {c.title}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    {error && <p class="mb-6 text-center text-accent">{error.message}</p>}
+
+    {!error && (
+      <StoreListing products={listItems} initialQuery={Astro.url.search.slice(1)} />
+    )}
+  </div>
+</Layout>

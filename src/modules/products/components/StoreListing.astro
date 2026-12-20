@@ -1,0 +1,484 @@
+---
+import {
+  STORE_SORT_OPTIONS,
+  activeFilterCount,
+  collectFacets,
+  filterAndSortProducts,
+  parseStoreFilters,
+  type StoreListProduct,
+} from "@lib/store-catalog";
+import { t } from "../../../i18n";
+
+interface Props {
+  products: StoreListProduct[];
+  initialQuery?: string;
+}
+
+const { products, initialQuery = "" } = Astro.props as Props;
+const facets = collectFacets(products);
+const initialFilters = parseStoreFilters(new URLSearchParams(initialQuery));
+const visible = filterAndSortProducts(products, initialFilters);
+const visibleIds = new Set(visible.map((product) => product.id));
+const filterCount = activeFilterCount(initialFilters);
+---
+
+<div
+  class="store-listing"
+  data-store-listing
+  data-initial-query={initialQuery}
+>
+  <div class="catalog-bar">
+    <label class="catalog-field catalog-field--search">
+      <span class="catalog-field__label">{t("common.searchLabel")}</span>
+      <span class="catalog-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <input
+          class="field-input catalog-field__control"
+          type="search"
+          data-filter-q
+          value={initialFilters.q}
+          placeholder={t("common.search")}
+        />
+      </span>
+    </label>
+
+    <label class="catalog-field">
+      <span class="catalog-field__label">{t("common.type")}</span>
+      <select class="field-input catalog-field__control" data-filter-type>
+        <option value="">{t("common.all")}</option>
+        {facets.types.map((type) => (
+          <option value={type} selected={initialFilters.type === type}>
+            {type}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label class="catalog-field">
+      <span class="catalog-field__label">{t("common.material")}</span>
+      <select class="field-input catalog-field__control" data-filter-material>
+        <option value="">{t("common.all")}</option>
+        {facets.materials.map((material) => (
+          <option value={material} selected={initialFilters.material === material}>
+            {material}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label class="catalog-field catalog-field--sort">
+      <span class="catalog-field__label">{t("common.sort")}</span>
+      <select class="field-input catalog-field__control" data-filter-sort>
+        {STORE_SORT_OPTIONS.map((option) => (
+          <option value={option.value} selected={initialFilters.sort === option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  </div>
+
+  <div class="catalog-meta">
+    <p class="catalog-count">
+      <strong data-catalog-count>
+        {String(visible.length).padStart(2, "0")}
+      </strong>{" "}
+      <span data-catalog-count-label>
+        {visible.length === 1 ? "product" : "products"}
+      </span>
+      <span data-catalog-filter-note>
+        {filterCount > 0
+          ? ` · ${filterCount} active filter${filterCount > 1 ? "s" : ""}`
+          : ""}
+      </span>
+    </p>
+    <button
+      type="button"
+      class="catalog-clear"
+      data-catalog-clear
+      hidden={filterCount === 0}
+    >
+      {t("common.clearFilters")} ×
+    </button>
+  </div>
+
+  <div class="store-empty" data-catalog-empty hidden={visible.length > 0}>
+    <p class="store-empty__title">{t("common.noProducts")}</p>
+    <button type="button" class="btn btn-secondary" data-catalog-clear>
+      {t("common.clearFilters")}
+    </button>
+  </div>
+
+  <ul class="catalog-grid" data-catalog-grid hidden={visible.length === 0}>
+    {
+      products.map((product, index) => (
+        <li
+          data-product-card={product.id}
+          hidden={!visibleIds.has(product.id)}
+        >
+          <a
+            href={`/store/${product.slug || product.id}`}
+            class="product-card group"
+          >
+            <div class="product-card__media">
+              {product.thumbnail || product.imageUrl ? (
+                <img
+                  src={product.thumbnail || product.imageUrl || ""}
+                  width="800"
+                  height="600"
+                  alt={product.title}
+                  loading={index < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              ) : (
+                <div class="product-card__placeholder">No image</div>
+              )}
+            </div>
+            <div class="product-card__body">
+              <div>
+                <span class={product.featured ? "tag tag--accent" : "tag"}>
+                  {product.featured ? t("common.featured") : "OEM / ODM"}
+                </span>
+              </div>
+              <h3 class="product-card__title">{product.title}</h3>
+              {product.summary && (
+                <p class="product-card__summary">{product.summary}</p>
+              )}
+              <div class="product-card__meta">
+                {product.moq && (
+                  <span>
+                    MOQ <strong>{product.moq}</strong>
+                  </span>
+                )}
+                {product.leadTime && (
+                  <span>
+                    Lead <strong>{product.leadTime}</strong>
+                  </span>
+                )}
+                <span class="product-card__arrow" aria-hidden="true">
+                  →
+                </span>
+              </div>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <script
+    type="application/json"
+    data-catalog-products
+    is:inline
+    set:html={JSON.stringify(products)}
+  />
+</div>
+
+<script>
+  import {
+    activeFilterCount,
+    filterAndSortProducts,
+    parseStoreFilters,
+    storeFiltersToSearchParams,
+    type StoreFilters,
+    type StoreListProduct,
+  } from "@lib/store-catalog";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-store-listing]")
+    .forEach((root) => {
+      const dataEl = root.querySelector<HTMLScriptElement>(
+        "[data-catalog-products]",
+      );
+      if (!dataEl?.textContent) return;
+
+      let products: StoreListProduct[] = [];
+      try {
+        products = JSON.parse(dataEl.textContent) as StoreListProduct[];
+      } catch {
+        return;
+      }
+
+      const qInput = root.querySelector<HTMLInputElement>("[data-filter-q]");
+      const typeSelect =
+        root.querySelector<HTMLSelectElement>("[data-filter-type]");
+      const materialSelect = root.querySelector<HTMLSelectElement>(
+        "[data-filter-material]",
+      );
+      const sortSelect =
+        root.querySelector<HTMLSelectElement>("[data-filter-sort]");
+      const grid = root.querySelector<HTMLElement>("[data-catalog-grid]");
+      const empty = root.querySelector<HTMLElement>("[data-catalog-empty]");
+      const countEl = root.querySelector<HTMLElement>("[data-catalog-count]");
+      const countLabel = root.querySelector<HTMLElement>(
+        "[data-catalog-count-label]",
+      );
+      const filterNote = root.querySelector<HTMLElement>(
+        "[data-catalog-filter-note]",
+      );
+      const clearButtons = Array.from(
+        root.querySelectorAll<HTMLButtonElement>("[data-catalog-clear]"),
+      );
+      const cards = new Map<string, HTMLElement>();
+      root
+        .querySelectorAll<HTMLElement>("[data-product-card]")
+        .forEach((card) => {
+          if (card.dataset.productCard) {
+            cards.set(card.dataset.productCard, card);
+          }
+        });
+
+      const initialQuery =
+        window.location.search || root.dataset.initialQuery || "";
+      let filters: StoreFilters = parseStoreFilters(
+        new URLSearchParams(initialQuery),
+      );
+
+      const syncControls = () => {
+        if (qInput) qInput.value = filters.q;
+        if (typeSelect) typeSelect.value = filters.type ?? "";
+        if (materialSelect) materialSelect.value = filters.material ?? "";
+        if (sortSelect) sortSelect.value = filters.sort;
+      };
+
+      const applyUrl = () => {
+        const sp = storeFiltersToSearchParams(filters);
+        const next = sp.toString();
+        const url = next
+          ? `${window.location.pathname}?${next}`
+          : window.location.pathname;
+        window.history.replaceState({}, "", url);
+      };
+
+      const render = () => {
+        const visible = filterAndSortProducts(products, filters);
+        const visibleIds = new Set(visible.map((product) => product.id));
+        const filterCount = activeFilterCount(filters);
+
+        for (const [id, card] of cards) {
+          card.hidden = !visibleIds.has(id);
+        }
+        if (grid) {
+          grid.hidden = visible.length === 0;
+          for (const product of visible) {
+            const card = cards.get(product.id);
+            if (card) grid.append(card);
+          }
+        }
+        if (empty) empty.hidden = visible.length > 0;
+        if (countEl) countEl.textContent = String(visible.length).padStart(2, "0");
+        if (countLabel) {
+          countLabel.textContent = visible.length === 1 ? "product" : "products";
+        }
+        if (filterNote) {
+          filterNote.textContent =
+            filterCount > 0
+              ? ` · ${filterCount} active filter${filterCount > 1 ? "s" : ""}`
+              : "";
+        }
+        clearButtons.forEach((button) => {
+          button.hidden = filterCount === 0;
+        });
+        syncControls();
+      };
+
+      const update = (patch: Partial<StoreFilters>) => {
+        filters = { ...filters, ...patch };
+        applyUrl();
+        render();
+      };
+
+      const clearFilters = () => {
+        update({ sort: filters.sort, material: null, type: null, q: "" });
+      };
+
+      qInput?.addEventListener("input", () => update({ q: qInput.value }));
+      typeSelect?.addEventListener("change", () =>
+        update({ type: typeSelect.value || null }),
+      );
+      materialSelect?.addEventListener("change", () =>
+        update({ material: materialSelect.value || null }),
+      );
+      sortSelect?.addEventListener("change", () =>
+        update({ sort: sortSelect.value as StoreFilters["sort"] }),
+      );
+      clearButtons.forEach((button) => {
+        button.addEventListener("click", clearFilters);
+      });
+
+      window.addEventListener("popstate", () => {
+        filters = parseStoreFilters(new URLSearchParams(window.location.search));
+        render();
+      });
+
+      render();
+    });
+</script>
+
+<style>
+  .store-listing {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .catalog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+  }
+
+  .catalog-field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 10.5rem;
+  }
+
+  .catalog-field--search {
+    flex: 1 1 17rem;
+    min-width: min(17rem, 100%);
+  }
+
+  .catalog-field--sort {
+    margin-left: auto;
+  }
+
+  .catalog-field__label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  .catalog-field__control {
+    min-height: 2.65rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    background: var(--color-surface-raised);
+  }
+
+  .catalog-search {
+    position: relative;
+    display: block;
+    color: var(--color-ink-soft);
+  }
+
+  .catalog-search svg {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .catalog-search .catalog-field__control {
+    padding-left: 2.25rem;
+  }
+
+  .catalog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .catalog-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  .catalog-count strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .catalog-clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .catalog-clear:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .store-empty {
+    display: grid;
+    justify-items: center;
+    gap: 1.2rem;
+    padding: 4.5rem 1rem;
+    border: 1px dashed var(--color-border);
+    text-align: center;
+  }
+
+  .store-empty[hidden] {
+    display: none;
+  }
+
+  .store-empty__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .catalog-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .catalog-grid[hidden],
+  .catalog-grid > li[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .product-card__placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 231, 0.4);
+  }
+</style>

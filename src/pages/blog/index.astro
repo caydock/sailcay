@@ -1,0 +1,161 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Breadcrumbs from "@modules/layout/components/Breadcrumbs.astro";
+import { listPublishedPosts } from "@lib/demo-store";
+import { buildBreadcrumbs } from "@lib/breadcrumbs";
+
+export const prerender = true;
+
+const posts = listPublishedPosts({ limit: 50 });
+
+const [featured, ...rest] = posts;
+const crumbs = buildBreadcrumbs("/blog", "Blog");
+
+function fmtDate(epoch: number | null): string {
+  if (!epoch) return "";
+  return new Date(epoch * 1000).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function tagsOf(post: (typeof posts)[number]): string[] {
+  return post.tags ?? [];
+}
+---
+
+<Layout
+  title="Blog"
+  description="News, stories, and guides from SailCay B2B."
+  showBreadcrumbNav={false}
+>
+  <section class="blog-hero" aria-labelledby="blog-heading" style="--hero-image:url('/images/site/workshop-tools.webp')">
+    <div class="blog-hero__wash" aria-hidden="true"></div>
+    <div class="page-width blog-hero__inner">
+      <p class="blog-kicker">Journal / Insights</p>
+      <h1 id="blog-heading" class="blog-hero__title">Sourcing notes &amp; manufacturing insights</h1>
+      <p class="blog-hero__lede">
+        Practical guides on OEM/ODM sourcing, quality control, packaging and shipping — written for
+        importers and brand owners who want fewer surprises.
+      </p>
+    </div>
+  </section>
+
+  {
+    posts.length === 0 ? (
+      <section class="page-width blog-empty">
+        <Breadcrumbs items={crumbs} inset />
+        <p>No posts yet. Check back soon.</p>
+      </section>
+    ) : (
+      <div class="blog-feed">
+        {featured && (
+          <section class="page-width blog-featured" aria-label="Latest story">
+            <Breadcrumbs items={crumbs} inset />
+            <a href={`/blog/${featured.slug}`} class="blog-featured__link">
+              <div class="blog-featured__media">
+                {featured.coverImage ? (
+                  <img
+                    src={featured.coverImage}
+                    alt=""
+                    class="blog-featured__img"
+                    loading="eager"
+                  />
+                ) : (
+                  <div class="blog-featured__glyph" aria-hidden="true">
+                    <span>{featured.title.trim().charAt(0)}</span>
+                  </div>
+                )}
+              </div>
+              <div class="blog-featured__copy">
+                <div class="blog-meta">
+                  {featured.publishedAt && (
+                    <time
+                      datetime={new Date(
+                        featured.publishedAt * 1000,
+                      ).toISOString()}
+                    >
+                      {fmtDate(featured.publishedAt)}
+                    </time>
+                  )}
+                  {tagsOf(featured).length > 0 && (
+                    <span class="blog-meta__tags">
+                      {tagsOf(featured).slice(0, 2).join(" · ")}
+                    </span>
+                  )}
+                </div>
+                <h2 class="blog-featured__title">{featured.title}</h2>
+                {featured.excerpt && (
+                  <p class="blog-featured__excerpt">{featured.excerpt}</p>
+                )}
+                <span class="blog-read">
+                  Read story
+                  <span class="blog-read__arrow" aria-hidden="true">→</span>
+                </span>
+              </div>
+            </a>
+          </section>
+        )}
+
+        {rest.length > 0 && (
+          <section class="page-width blog-more" aria-label="More stories">
+            <div class="blog-more__head">
+              <h2 class="blog-more__label">More stories</h2>
+              <span class="blog-more__count">{rest.length}</span>
+            </div>
+            <ul class="blog-grid">
+              {rest.map((post, i) => (
+                <li class="blog-card" style={`--i: ${i}`}>
+                  <a href={`/blog/${post.slug}`} class="blog-card__link">
+                    <div class="blog-card__media">
+                      {post.coverImage ? (
+                        <img
+                          src={post.coverImage}
+                          alt=""
+                          class="blog-card__img"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div class="blog-card__glyph" aria-hidden="true">
+                          <span>{post.title.trim().charAt(0)}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div class="blog-card__body">
+                      <div class="blog-meta">
+                        {post.publishedAt && (
+                          <time
+                            datetime={new Date(
+                              post.publishedAt * 1000,
+                            ).toISOString()}
+                          >
+                            {fmtDate(post.publishedAt)}
+                          </time>
+                        )}
+                        {post.authorName && (
+                          <span class="blog-meta__author">
+                            {post.authorName}
+                          </span>
+                        )}
+                      </div>
+                      <h3 class="blog-card__title">{post.title}</h3>
+                      {post.excerpt && (
+                        <p class="blog-card__excerpt">{post.excerpt}</p>
+                      )}
+                      {tagsOf(post).length > 0 && (
+                        <p class="blog-card__tags">
+                          {tagsOf(post).slice(0, 3).join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    )
+  }
+</Layout>

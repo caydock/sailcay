@@ -1,0 +1,56 @@
+---
+import { icons, type IconName } from "@lib/icons";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 24, class: className = "", label } = Astro.props;
+const icon = icons[name];
+---
+
+<span
+  class:list={["icon", className]}
+  aria-hidden={label ? undefined : true}
+  aria-label={label}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox={icon.viewBox ?? "0 0 24 24"}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    {
+      icon.paths.map((d) => (
+        <path d={d} />
+      ))
+    }
+    {
+      icon.circles?.map((circle) => (
+        <circle cx={circle.cx} cy={circle.cy} r={circle.r} />
+      ))
+    }
+  </svg>
+</span>
+
+<style>
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: inherit;
+  }
+
+  .icon :global(svg) {
+    display: block;
+  }
+</style>

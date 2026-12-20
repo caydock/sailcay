@@ -1,0 +1,1144 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductPreview from "../modules/products/components/product-preview/ProductPreview.astro";
+import Testimonials from "@modules/common/Testimonials.astro";
+import { getStoreSettings } from "@lib/store-settings";
+import {
+  listProducts,
+  listRootCategoriesForStorefront,
+  listPublishedPosts,
+  listActiveTestimonials,
+} from "@lib/demo-store";
+import { websiteLd } from "@lib/seo/jsonld";
+import { buildMediaUrl } from "@lib/media";
+import { publicConfig } from "@config/public";
+import { t } from "../i18n";
+
+export const prerender = true;
+
+const storeSettings = await getStoreSettings();
+const allProducts = listProducts();
+const featured = [...allProducts]
+  .sort((a, b) => Number(b.featured) - Number(a.featured))
+  .slice(0, 6);
+const heroProduct = featured[0];
+const heroImage = heroProduct
+  ? buildMediaUrl(heroProduct.thumbnail || heroProduct.images?.[0]?.url || "")
+  : "";
+
+const categoryList = listRootCategoriesForStorefront()
+  .slice(0, 6)
+  .map((c) => ({
+    id: c.id,
+    title: c.title,
+    slug: c.slug,
+    description: c.description,
+    count: allProducts.filter((p) => p.categoryId === c.id).length,
+  }));
+
+const recentPosts = listPublishedPosts({ limit: 3 }).map((post) => ({
+  id: post.id,
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  coverImage: post.coverImage,
+  publishedAt: post.publishedAt,
+}));
+
+const testimonialList = listActiveTestimonials().map((t) => ({
+  id: t.id,
+  authorName: t.authorName,
+  authorTitle: t.authorTitle,
+  body: t.body,
+  rating: t.rating,
+}));
+
+const siteOrigin = (Astro.site ?? new URL(publicConfig.site.url)).origin.replace(/\/$/, "");
+const homeJsonLd = [websiteLd(storeSettings, siteOrigin)];
+const productCount = allProducts.length;
+
+const tickerItems = [
+  "Factory-direct pricing",
+  "OEM / ODM customization",
+  "Strict quality control",
+  "Export-ready packaging",
+  "Global shipping support",
+  "Reply within 1 business day",
+];
+
+const steps = [
+  ["01", "Share your spec", "Send drawings, reference samples, target price, quantity and destination market."],
+  ["02", "Get a tailored quote", "We reply within 1 business day with pricing, MOQ, sample fee and lead time."],
+  ["03", "Approve the sample", "Pre-production samples confirm materials, function, logo and packaging."],
+  ["04", "Mass production & shipping", "In-line QC, pre-shipment inspection photos, export cartons and documents."],
+];
+---
+
+<Layout
+  description={storeSettings.tagline || publicConfig.brand.tagline}
+  jsonLd={homeJsonLd}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__photo" aria-hidden="true"></div>
+    <div class="page-width hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">OEM / ODM Manufacturing Partner</p>
+        <h1 class="hero__title">
+          Factory-direct goods,<br />
+          <span class="hero__title-accent">built to your spec.</span>
+        </h1>
+        <p class="hero__lede">{storeSettings.tagline}</p>
+        <div class="hero__actions">
+          <a class="btn btn-primary" href="/inquiry">{t("nav.getQuote")} <span aria-hidden="true">→</span></a>
+          <a class="btn hero__btn-ghost" href="/store">{t("nav.products")}</a>
+        </div>
+        <ul class="hero__points">
+          <li><span>01</span>Factory-direct pricing</li>
+          <li><span>02</span>OEM / ODM customization</li>
+          <li><span>03</span>Reply within 1 business day</li>
+        </ul>
+      </div>
+
+      <aside class="hero-panel" aria-label="Featured product">
+        <div class="hero-panel__head">
+          <span>RFQ / LATEST SPEC</span>
+          <span>OEM · ODM</span>
+        </div>
+        <div class="hero-panel__media">
+          {heroImage ? (
+            <img src={heroImage} alt={heroProduct?.title ?? "Featured product"} width="800" height="600" loading="eager" fetchpriority="high" />
+          ) : (
+            <div class="hero-panel__fallback">Factory direct</div>
+          )}
+          <span class="hero-panel__badge">{heroProduct?.category?.title ?? "Featured"}</span>
+        </div>
+        <div class="hero-panel__body">
+          <div>
+            <p class="hero-panel__label">Featured product</p>
+            <h2 class="hero-panel__name">{heroProduct?.title ?? "Add your first product"}</h2>
+          </div>
+          <a
+            class="hero-panel__arrow"
+            href={heroProduct ? `/store/${heroProduct.slug}` : "/store"}
+            aria-label="View featured product"
+          >
+            ↗
+          </a>
+        </div>
+        <dl class="hero-panel__specs">
+          <div>
+            <dt>MOQ</dt>
+            <dd>{heroProduct?.moq ?? "Flexible"}</dd>
+          </div>
+          <div>
+            <dt>Lead time</dt>
+            <dd>{heroProduct?.leadTime ?? "On request"}</dd>
+          </div>
+          <div>
+            <dt>Catalog</dt>
+            <dd>{productCount} products</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Capability ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      {[0, 1].map((dup) => (
+        <div class="ticker__group">
+          {tickerItems.map((item) => (
+            <span class="ticker__item">
+              {item}
+              <span class="ticker__dot">◆</span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Intro statement -->
+  <section class="page-width home-intro">
+    <div class="home-intro__head">
+      <p class="eyebrow eyebrow--ink">Why buyers work with us</p>
+      <h2 class="home-intro__title">
+        A manufacturing partner for buyers who care about specs, timelines and repeat orders.
+      </h2>
+    </div>
+    <div class="home-intro__side">
+      <p>
+        From sample approval to mass production, we keep specifications, quality and lead times
+        transparent — so your reorders arrive exactly like the first one.
+      </p>
+      <a class="home-link" href="/page/about">About our company <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- Inside the factory photo mosaic -->
+  <section class="page-width home-gallery">
+    <div class="home-head">
+      <div>
+        <p class="eyebrow">Inside the factory</p>
+        <h2 class="home-title">Real people. Real production lines.</h2>
+      </div>
+      <a class="home-link" href="/page/about">About our factory <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="photo-mosaic">
+      <figure class="photo-tile photo-tile--large">
+        <img src="/images/site/factory-floor.webp" alt="Row of CNC machines on our factory floor" width="1600" height="1000" loading="lazy" decoding="async" />
+        <figcaption>
+          <span>01 / Production floor</span>
+          <strong>In-house tooling &amp; assembly lines</strong>
+        </figcaption>
+      </figure>
+      <figure class="photo-tile">
+        <img src="/images/site/quality-control.webp" alt="Quality inspector measuring a steel part with a caliper" width="1200" height="900" loading="lazy" decoding="async" />
+        <figcaption>
+          <span>02 / Quality control</span>
+          <strong>Measured, inspected, documented</strong>
+        </figcaption>
+      </figure>
+      <figure class="photo-tile">
+        <img src="/images/site/warehouse-logistics.webp" alt="Warehouse team checking export cartons before shipment" width="1200" height="900" loading="lazy" decoding="async" />
+        <figcaption>
+          <span>03 / Export logistics</span>
+          <strong>Packed and checked for global shipping</strong>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  {categoryList.length > 0 && (
+    <section class="page-width home-section">
+      <div class="home-head">
+        <div>
+          <p class="eyebrow">01 / Product lines</p>
+          <h2 class="home-title">Browse by category</h2>
+        </div>
+        <a class="home-link" href="/store">All products <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cat-grid">
+        {categoryList.map((cat, i) => (
+          <a class="cat-card" href={`/store/categories/${cat.slug}`}>
+            <div class="cat-card__top">
+              <span class="cat-card__num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="cat-card__count">{cat.count} {cat.count === 1 ? "product" : "products"}</span>
+            </div>
+            <h3 class="cat-card__title">{cat.title}</h3>
+            {cat.description && <p class="cat-card__desc">{cat.description}</p>}
+            <span class="cat-card__cta">Explore line <span class="cat-card__arrow" aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Featured products -->
+  <section class="page-width home-section">
+    <div class="home-head">
+      <div>
+        <p class="eyebrow">02 / Featured products</p>
+        <h2 class="home-title">Ready for your next order</h2>
+      </div>
+      <a class="home-link" href="/store">View all products <span aria-hidden="true">→</span></a>
+    </div>
+    {featured.length > 0 ? (
+      <ul class="home-products">
+        {featured.map((product, index) => (
+          <li>
+            <ProductPreview
+              id={product.id}
+              slug={product.slug}
+              thumbnailUrl={product.thumbnail ? buildMediaUrl(product.thumbnail) : undefined}
+              imageUrl={product.images?.[0]?.url ? buildMediaUrl(product.images[0].url) : undefined}
+              title={product.title}
+              summary={product.summary}
+              moq={product.moq}
+              leadTime={product.leadTime}
+              priority={index < 3}
+              featured={product.featured === 1}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="home-empty">Products are coming soon. Edit src/data/demo-content.json to add your catalog.</p>
+    )}
+  </section>
+
+  <!-- Capabilities / process -->
+  <section class="cap-section">
+    <div class="cap-section__photo" aria-hidden="true"></div>
+    <div class="page-width cap-grid">
+      <div class="cap-intro">
+        <p class="eyebrow">03 / How we work</p>
+        <h2 class="cap-title">From your spec to shipment, without the guesswork.</h2>
+        <p class="cap-copy">
+          One clear process, one point of contact. Share your target price and market requirements —
+          we will propose the most practical solution and keep every step visible.
+        </p>
+        <a class="btn btn-on-dark" href="/page/oem-odm">See our OEM / ODM process <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="cap-steps">
+        {steps.map(([num, title, desc]) => (
+          <li class="cap-step">
+            <span class="cap-step__num">{num}</span>
+            <div>
+              <h3 class="cap-step__title">{title}</h3>
+              <p class="cap-step__desc">{desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  {testimonialList.length > 0 && (
+    <section class="page-width home-section">
+      <div class="home-head">
+        <div>
+          <p class="eyebrow">04 / Buyer feedback</p>
+          <h2 class="home-title">What our buyers say</h2>
+        </div>
+      </div>
+      <Testimonials items={testimonialList} />
+    </section>
+  )}
+
+  <!-- Blog -->
+  {recentPosts.length > 0 && (
+    <section class="page-width home-section">
+      <div class="home-head">
+        <div>
+          <p class="eyebrow">05 / Insights</p>
+          <h2 class="home-title">From the journal</h2>
+        </div>
+        <a class="home-link" href="/blog">Read all posts <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-blog">
+        {recentPosts.map((post, i) => (
+          <a class="home-blog-card" href={`/blog/${post.slug}`}>
+            <div class="home-blog-card__media">
+              {post.coverImage ? (
+                <img src={buildMediaUrl(post.coverImage)} alt={post.title} loading="lazy" />
+              ) : (
+                <span class="home-blog-card__index">{String(i + 1).padStart(2, "0")}</span>
+              )}
+            </div>
+            <div class="home-blog-card__body">
+              <h3 class="home-blog-card__title">{post.title}</h3>
+              {post.excerpt && <p class="home-blog-card__excerpt">{post.excerpt}</p>}
+              <span class="home-blog-card__link">Read article <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Bottom CTA -->
+  <section class="cta-section">
+    <div class="page-width cta-inner">
+      <div>
+        <p class="cta-kicker">Start a project</p>
+        <h2 class="cta-title">Have a product in mind?<br />Send us the specs.</h2>
+        <p class="cta-copy">
+          Tell us the product, quantity and customization you need — we will reply with pricing
+          and lead time within 1 business day.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a class="cta-btn" href="/inquiry">{t("nav.getQuote")} <span aria-hidden="true">→</span></a>
+        <a class="cta-mail" href={`mailto:${storeSettings.contactEmail}`}>{storeSettings.contactEmail}</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    padding: 3.5rem 0 4.25rem;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(120% 90% at 72% 42%, #000 0%, transparent 72%);
+    pointer-events: none;
+  }
+  .hero__photo {
+    position: absolute;
+    inset: 0 0 0 38%;
+    background: url("/images/site/hero-sparks.webp") center / cover no-repeat;
+    opacity: 0.42;
+    filter: grayscale(0.25) contrast(1.05);
+    mask-image: linear-gradient(to right, transparent 0%, #000 42%);
+    pointer-events: none;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 980px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 4rem;
+    }
+  }
+  .hero__copy .eyebrow {
+    color: #ff7a45;
+  }
+  .hero__title {
+    margin: 1.4rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.85rem, 6.4vw, 5.6rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+    color: var(--color-ink-on-dark);
+  }
+  .hero__title-accent {
+    color: #ff6a2b;
+  }
+  .hero__lede {
+    margin: 1.6rem 0 0;
+    max-width: 35rem;
+    font-size: 1.04rem;
+    line-height: 1.75;
+    color: rgba(242, 239, 231, 0.7);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+  .hero__btn-ghost {
+    background: transparent;
+    border-color: rgba(242, 239, 231, 0.4);
+    color: var(--color-ink-on-dark);
+  }
+  .hero__btn-ghost:hover {
+    background: var(--color-ink-on-dark);
+    border-color: var(--color-ink-on-dark);
+    color: var(--color-surface-dark);
+  }
+  .hero__points {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.7rem;
+    margin: 2.3rem 0 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid rgba(242, 239, 231, 0.14);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 231, 0.75);
+  }
+  .hero__points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hero__points span {
+    color: #ff7a45;
+  }
+
+  /* Hero product panel */
+  .hero-panel {
+    position: relative;
+    background: rgba(251, 250, 247, 0.045);
+    border: 1px solid rgba(242, 239, 231, 0.16);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.65);
+  }
+  .hero-panel::before,
+  .hero-panel::after {
+    content: "+";
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(242, 239, 231, 0.4);
+    line-height: 1;
+  }
+  .hero-panel::before { top: -0.45rem; left: -0.35rem; }
+  .hero-panel::after { bottom: -0.45rem; right: -0.35rem; }
+  .hero-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.1rem;
+    border-bottom: 1px solid rgba(242, 239, 231, 0.12);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(242, 239, 231, 0.55);
+  }
+  .hero-panel__head span:last-child {
+    color: #ff7a45;
+  }
+  .hero-panel__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #0d1217;
+  }
+  .hero-panel__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-panel__fallback {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: rgba(242, 239, 231, 0.25);
+  }
+  .hero-panel__badge {
+    position: absolute;
+    left: 0.9rem;
+    top: 0.9rem;
+    padding: 0.3rem 0.55rem;
+    background: var(--color-accent);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-panel__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.1rem 1rem;
+  }
+  .hero-panel__label {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 231, 0.5);
+  }
+  .hero-panel__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--color-ink-on-dark);
+  }
+  .hero-panel__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(242, 239, 231, 0.25);
+    color: var(--color-ink-on-dark);
+    font-size: 1.05rem;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .hero-panel__arrow:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+  .hero-panel__specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    border-top: 1px solid rgba(242, 239, 231, 0.12);
+  }
+  .hero-panel__specs div {
+    padding: 0.85rem 1rem;
+    border-right: 1px solid rgba(242, 239, 231, 0.12);
+  }
+  .hero-panel__specs div:last-child { border-right: 0; }
+  .hero-panel__specs dt {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 231, 0.45);
+  }
+  .hero-panel__specs dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-ink-on-dark);
+  }
+
+  /* ---------- Ticker ---------- */
+  .ticker {
+    overflow: hidden;
+    background: var(--color-accent);
+    color: #11161c;
+    border-top: 1px solid rgba(17, 22, 28, 0.2);
+    border-bottom: 1px solid rgba(17, 22, 28, 0.2);
+    padding: 0.72rem 0;
+  }
+  .ticker__track {
+    display: flex;
+    width: max-content;
+    animation: ticker-scroll 34s linear infinite;
+  }
+  .ticker:hover .ticker__track {
+    animation-play-state: paused;
+  }
+  .ticker__group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .ticker__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ticker__dot {
+    font-size: 0.45rem;
+    color: rgba(17, 22, 28, 0.55);
+  }
+  @keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---------- Shared section bits ---------- */
+  .home-intro {
+    display: grid;
+    gap: 2rem;
+    padding-top: 5rem;
+    padding-bottom: 1rem;
+  }
+  @media (min-width: 900px) {
+    .home-intro {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 4rem;
+      align-items: end;
+    }
+  }
+  .home-intro__title {
+    margin: 1.1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.03;
+  }
+  .home-intro__side p {
+    margin: 0 0 1.15rem;
+    color: var(--color-ink-soft);
+    line-height: 1.75;
+  }
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.2rem;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .home-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .home-section {
+    padding-top: 5rem;
+  }
+  .home-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: 2.2rem;
+  }
+  .home-title {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  /* ---------- Categories ---------- */
+  .cat-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .cat-grid {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+  }
+  .cat-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 17rem;
+    padding: 1.4rem 1.4rem 1.35rem;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+  .cat-card:hover {
+    background: var(--color-surface-dark);
+    border-color: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    transform: translateY(-3px);
+  }
+  .cat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cat-card:hover .cat-card__top {
+    border-color: rgba(242, 239, 231, 0.16);
+  }
+  .cat-card__num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+  .cat-card__count {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .cat-card:hover .cat-card__count {
+    color: rgba(242, 239, 231, 0.55);
+  }
+  .cat-card__title {
+    margin: 1.4rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .cat-card__desc {
+    margin: 0.7rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+  .cat-card:hover .cat-card__desc {
+    color: rgba(242, 239, 231, 0.68);
+  }
+  .cat-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .cat-card__arrow {
+    transition: transform 0.2s ease;
+  }
+  .cat-card:hover .cat-card__arrow {
+    transform: translateX(4px);
+  }
+
+  /* ---------- Products grid ---------- */
+  .home-products {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  @media (max-width: 639px) {
+    .home-products {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 980px) {
+    .home-products {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  .home-empty {
+    padding: 2rem 0;
+    opacity: 0.7;
+  }
+
+  /* ---------- Photo mosaic ---------- */
+  .home-gallery {
+    padding-top: 5rem;
+  }
+  .photo-mosaic {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 820px) {
+    .photo-mosaic {
+      grid-template-columns: 1.35fr 1fr;
+      grid-template-rows: repeat(2, 15rem);
+    }
+    .photo-tile--large {
+      grid-row: span 2;
+    }
+  }
+  .photo-tile {
+    position: relative;
+    margin: 0;
+    min-height: 15rem;
+    overflow: hidden;
+    background: var(--color-surface-dark);
+    border: 1px solid var(--color-border);
+  }
+  .photo-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .photo-tile:hover img {
+    transform: scale(1.04);
+  }
+  .photo-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9, 13, 18, 0.86) 0%, rgba(9, 13, 18, 0.15) 55%, transparent 100%);
+    pointer-events: none;
+  }
+  .photo-tile figcaption {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.15rem;
+    z-index: 1;
+    display: grid;
+    gap: 0.3rem;
+    color: var(--color-ink-on-dark);
+  }
+  .photo-tile figcaption span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ff7a45;
+  }
+  .photo-tile figcaption strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  /* ---------- Capabilities dark band ---------- */
+  .cap-section {
+    position: relative;
+    overflow: hidden;
+    margin-top: 5.5rem;
+    padding: 4.5rem 0;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+  }
+  .cap-section__photo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(90deg, rgba(17, 22, 28, 0.94) 0%, rgba(17, 22, 28, 0.7) 55%, rgba(17, 22, 28, 0.55) 100%),
+      url("/images/site/welding-metal.webp") center / cover no-repeat;
+    opacity: 0.75;
+    filter: grayscale(0.4) contrast(1.05);
+    pointer-events: none;
+  }
+  .cap-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(120% 100% at 20% 30%, #000 0%, transparent 72%);
+    pointer-events: none;
+  }
+  .cap-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 980px) {
+    .cap-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .cap-title {
+    margin: 1.1rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-ink-on-dark);
+  }
+  .cap-copy {
+    margin: 1.35rem 0 1.9rem;
+    max-width: 30rem;
+    line-height: 1.75;
+    color: rgba(242, 239, 231, 0.68);
+  }
+  .cap-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgba(242, 239, 231, 0.14);
+  }
+  .cap-step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid rgba(242, 239, 231, 0.14);
+  }
+  .cap-step__num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+    padding-top: 0.3rem;
+  }
+  .cap-step__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-on-dark);
+  }
+  .cap-step__desc {
+    margin: 0.35rem 0 0;
+    max-width: 32rem;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: rgba(242, 239, 231, 0.62);
+  }
+
+  /* ---------- Blog cards ---------- */
+  .home-blog {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 880px) {
+    .home-blog {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .home-blog-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .home-blog-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-ink);
+    box-shadow: 0 20px 40px -26px rgba(18, 23, 29, 0.4);
+  }
+  .home-blog-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-surface-dark);
+    display: grid;
+    place-items: center;
+  }
+  .home-blog-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .home-blog-card__index {
+    font-family: var(--font-display);
+    font-size: 3.2rem;
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+  .home-blog-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.3rem 1.3rem 1.35rem;
+  }
+  .home-blog-card__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .home-blog-card__excerpt {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .home-blog-card__link {
+    margin-top: auto;
+    padding-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /* ---------- Bottom CTA ---------- */
+  .cta-section {
+    margin-top: 5.5rem;
+    background: var(--color-accent);
+    color: #11161c;
+    padding: 4rem 0;
+  }
+  .cta-inner {
+    display: grid;
+    gap: 2rem;
+    align-items: end;
+  }
+  @media (min-width: 900px) {
+    .cta-inner {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 4rem;
+    }
+  }
+  .cta-kicker {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cta-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 4.8vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.97;
+    color: #11161c;
+  }
+  .cta-copy {
+    margin: 1.25rem 0 0;
+    max-width: 34rem;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: rgba(17, 22, 28, 0.78);
+  }
+  .cta-actions {
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.5rem;
+    background: #11161c;
+    color: #f4f1ea;
+    border: 1px solid #11161c;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background 0.2s, color 0.2s;
+  }
+  .cta-btn:hover {
+    background: #f4f1ea;
+    color: #11161c;
+  }
+  .cta-mail {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(17, 22, 28, 0.5);
+    padding-bottom: 0.15rem;
+  }
+  .cta-mail:hover {
+    border-color: #11161c;
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+import { t } from "../../../i18n";
+import { OFFICIAL_CONTACT_URL, OFFICIAL_SITE_URL_WITH_UTM } from "@config/official";
+---
+
+<form class="inquiry-form" data-contact-form novalidate>
+  <input
+    type="text"
+    name="website"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+    class="hidden"
+  />
+  <div class="inquiry-form__grid">
+    <label class="inquiry-field">
+      <span>{t("inquiry.name")} <em>*</em></span>
+      <input
+        class="field-input"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength="100"
+      />
+    </label>
+    <label class="inquiry-field">
+      <span>{t("inquiry.email")} <em>*</em></span>
+      <input
+        class="field-input"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="160"
+      />
+    </label>
+    <label class="inquiry-field">
+      <span>{t("inquiry.company")}</span>
+      <input
+        class="field-input"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        maxlength="160"
+      />
+    </label>
+    <label class="inquiry-field">
+      <span>{t("inquiry.phone")}</span>
+      <input
+        class="field-input"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        maxlength="60"
+      />
+    </label>
+    <label class="inquiry-field inquiry-field--full">
+      <span>Subject</span>
+      <input
+        class="field-input"
+        name="subject"
+        type="text"
+        maxlength="160"
+        placeholder="Product question, OEM project, cooperation…"
+      />
+    </label>
+    <label class="inquiry-field inquiry-field--full">
+      <span>{t("inquiry.message")} <em>*</em></span>
+      <textarea
+        class="field-input inquiry-textarea"
+        name="message"
+        required
+        rows="5"
+        maxlength="5000"></textarea>
+    </label>
+  </div>
+  <p class="inquiry-error" data-contact-error role="alert" hidden></p>
+  <div class="inquiry-actions">
+    <button class="btn btn-primary" type="submit" data-contact-submit>
+      {t("inquiry.submit")}
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</form>
+
+<div class="inquiry-success" data-contact-success role="status" hidden>
+  <p class="inquiry-success__kicker">{t("inquiry.eyebrow")}</p>
+  <p class="inquiry-success__title">Demo mode — nothing was sent</p>
+  <p class="inquiry-success__body">
+    This open-source edition is frontend-only. Inquiry delivery, the RFQ list and the admin inbox
+    are included in the full SailCay B2B template.
+  </p>
+  <p class="inquiry-success__body">
+    <a class="btn btn-primary" href={OFFICIAL_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+      Contact SailCay →
+    </a>
+  </p>
+  <p class="inquiry-success__body">
+    <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">
+      Explore the full SailCay B2B template
+    </a>
+  </p>
+  <button type="button" class="btn btn-secondary" data-contact-reset>
+    {t("inquiry.submitAnother")}
+  </button>
+</div>
+
+<script>
+  import { t } from "../../../i18n";
+
+  document
+    .querySelectorAll<HTMLFormElement>("[data-contact-form]")
+    .forEach((form) => {
+      const errorEl = form.querySelector<HTMLElement>("[data-contact-error]");
+      const submitBtn = form.querySelector<HTMLButtonElement>(
+        "[data-contact-submit]",
+      );
+      const success = form.parentElement?.querySelector<HTMLElement>(
+        "[data-contact-success]",
+      );
+      const resetBtn = success?.querySelector<HTMLButtonElement>(
+        "[data-contact-reset]",
+      );
+      if (!errorEl || !submitBtn || !success) return;
+
+      const setError = (message: string | null) => {
+        errorEl.hidden = !message;
+        errorEl.textContent = message ?? "";
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        setError(null);
+        submitBtn.disabled = true;
+        const originalLabel = submitBtn.innerHTML;
+        submitBtn.textContent = t("inquiry.submitting");
+
+        const data = new FormData(form);
+        const get = (key: string) => String(data.get(key) ?? "").trim();
+        const name = get("name");
+        const email = get("email");
+        const message = get("message");
+        if (!name || !email || !message) {
+          setError("Please fill in your name, email and message.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setError("Please enter a valid email address.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+          return;
+        }
+
+        // Frontend-only demo: no API request, no data stored or sent.
+        form.reset();
+        form.hidden = true;
+        success.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        success.hidden = true;
+        form.hidden = false;
+        setError(null);
+      });
+    });
+</script>

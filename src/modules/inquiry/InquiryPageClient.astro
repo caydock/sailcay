@@ -1,0 +1,333 @@
+---
+import { t } from "../../i18n";
+import { OFFICIAL_CONTACT_URL, OFFICIAL_SITE_URL_WITH_UTM } from "@config/official";
+---
+
+<div class="inquiry-layout" data-inquiry-page>
+  <section class="inquiry-panel" aria-labelledby="inquiry-list-heading">
+    <div class="inquiry-panel__head">
+      <p class="inquiry-panel__index">01 / Selected products</p>
+      <h2 id="inquiry-list-heading" class="inquiry-panel__title">
+        {t("inquiry.listTitle")}
+      </h2>
+    </div>
+
+    <div class="inquiry-empty" data-inquiry-empty>
+      <p>{t("inquiry.listEmpty")}</p>
+      <a href="/store" class="btn btn-secondary inquiry-btn-sm">
+        {t("inquiry.browseProducts")}
+      </a>
+    </div>
+
+    <ul class="inquiry-items" data-inquiry-items hidden></ul>
+  </section>
+
+  <section class="inquiry-form-panel" aria-labelledby="inquiry-form-heading">
+    <div class="inquiry-panel__head">
+      <p class="inquiry-panel__index">02 / Contact details</p>
+      <h2 id="inquiry-form-heading" class="inquiry-panel__title">
+        {t("inquiry.contactTitle")}
+      </h2>
+    </div>
+
+    <form class="inquiry-form" data-inquiry-form novalidate>
+      <input
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        class="hidden"
+        placeholder={t("inquiry.honeypot")}
+      />
+      <div class="inquiry-form__grid">
+        <label class="inquiry-field">
+          <span>{t("inquiry.name")} <em>*</em></span>
+          <input
+            class="field-input"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            maxlength="100"
+          />
+        </label>
+        <label class="inquiry-field">
+          <span>{t("inquiry.email")} <em>*</em></span>
+          <input
+            class="field-input"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            maxlength="160"
+          />
+        </label>
+        <label class="inquiry-field">
+          <span>{t("inquiry.company")}</span>
+          <input
+            class="field-input"
+            name="company"
+            type="text"
+            autocomplete="organization"
+            maxlength="160"
+          />
+        </label>
+        <label class="inquiry-field">
+          <span>{t("inquiry.country")}</span>
+          <input
+            class="field-input"
+            name="country"
+            type="text"
+            autocomplete="country-name"
+            maxlength="80"
+          />
+        </label>
+        <label class="inquiry-field inquiry-field--full">
+          <span>{t("inquiry.phone")}</span>
+          <input
+            class="field-input"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            maxlength="60"
+          />
+        </label>
+        <label class="inquiry-field inquiry-field--full">
+          <span>{t("inquiry.message")} <em>*</em></span>
+          <textarea
+            class="field-input inquiry-textarea"
+            name="message"
+            rows="5"
+            maxlength="5000"
+            placeholder={t("inquiry.messagePh")}></textarea>
+        </label>
+        <label class="inquiry-field inquiry-field--full">
+          <span>{t("inquiry.attachments")}</span>
+          <span class="inquiry-file">
+            <input
+              name="files"
+              type="file"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"
+            />
+          </span>
+          <small>{t("inquiry.attachmentsHint")}</small>
+        </label>
+      </div>
+
+      <p class="inquiry-error" data-inquiry-error role="alert" hidden></p>
+
+      <div class="inquiry-actions">
+        <button type="submit" class="btn btn-primary" data-inquiry-submit>
+          {t("inquiry.submit")}
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="inquiry-success" data-inquiry-success role="status" hidden>
+  <p class="inquiry-success__kicker">{t("inquiry.eyebrow")}</p>
+  <h2 class="inquiry-success__title">Demo mode — nothing was sent</h2>
+  <p class="inquiry-success__body">
+    This open-source edition is frontend-only. Inquiry delivery, the RFQ list and the admin inbox
+    are included in the full SailCay B2B template.
+  </p>
+  <p class="inquiry-success__body">
+    <a class="btn btn-primary" href={OFFICIAL_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+      Contact SailCay →
+    </a>
+  </p>
+  <p class="inquiry-success__body">
+    <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">
+      Explore the full SailCay B2B template
+    </a>
+  </p>
+  <button type="button" class="btn btn-secondary" data-inquiry-another>
+    {t("inquiry.submitAnother")}
+  </button>
+</div>
+
+<script>
+  import {
+    $inquiryItems,
+    clearInquiry,
+    initInquiry,
+    removeInquiryItem,
+    updateInquiryItem,
+  } from "@lib/stores/inquiry";
+  import { t } from "../../i18n";
+
+  initInquiry();
+
+  const page = document.querySelector<HTMLElement>("[data-inquiry-page]");
+  const layout = page;
+  const form = document.querySelector<HTMLFormElement>("[data-inquiry-form]");
+  const success = document.querySelector<HTMLElement>("[data-inquiry-success]");
+  const anotherBtn = document.querySelector<HTMLButtonElement>(
+    "[data-inquiry-another]",
+  );
+  const listEl = document.querySelector<HTMLUListElement>(
+    "[data-inquiry-items]",
+  );
+  const emptyEl = document.querySelector<HTMLElement>("[data-inquiry-empty]");
+  const errorEl = document.querySelector<HTMLElement>("[data-inquiry-error]");
+  const submitBtn = document.querySelector<HTMLButtonElement>(
+    "[data-inquiry-submit]",
+  );
+
+  if (!layout || !form || !success || !listEl || !emptyEl || !errorEl || !submitBtn) {
+    // Markup missing: avoid script errors on partial renders.
+  } else {
+    const create = <K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      className?: string,
+      text?: string,
+    ) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+
+    const setError = (message: string | null) => {
+      errorEl.hidden = !message;
+      errorEl.textContent = message ?? "";
+    };
+
+    let lastKey = "";
+    const renderItems = () => {
+      const items = $inquiryItems.get();
+      const key = items
+        .map((item) => `${item.productId}|${item.title}|${item.thumbnail ?? ""}`)
+        .join("::");
+      if (key === lastKey) return;
+      lastKey = key;
+
+      emptyEl.hidden = items.length > 0;
+      listEl.hidden = items.length === 0;
+      listEl.replaceChildren();
+
+      items.forEach((item, index) => {
+        const li = create("li", "inquiry-item");
+        const top = create("div", "inquiry-item__top");
+
+        if (item.thumbnail) {
+          const img = create("img", "inquiry-item__thumb");
+          img.src = item.thumbnail;
+          img.alt = item.title;
+          img.width = 76;
+          img.height = 57;
+          img.loading = "lazy";
+          top.append(img);
+        }
+
+        const meta = create("div", "inquiry-item__meta");
+        meta.append(
+          create(
+            "span",
+            "inquiry-item__num",
+            String(index + 1).padStart(2, "0"),
+          ),
+        );
+        const link = create("a", "inquiry-item__title", item.title);
+        link.href = `/store/${item.slug}`;
+        meta.append(link);
+
+        const remove = create("button", "inquiry-item__remove", t("common.remove"));
+        remove.type = "button";
+        remove.addEventListener("click", () => {
+          removeInquiryItem(item.productId);
+        });
+        top.append(meta, remove);
+
+        const fields = create("div", "inquiry-item__fields");
+
+        const qtyLabel = create("label");
+        qtyLabel.append(create("span", undefined, t("common.quantity")));
+        const qtyInput = create("input", "field-input inquiry-input-sm");
+        qtyInput.type = "text";
+        qtyInput.inputMode = "numeric";
+        qtyInput.value = item.quantity;
+        qtyInput.placeholder = t("common.quantityPh");
+        qtyInput.maxLength = 30;
+        qtyInput.addEventListener("input", () => {
+          updateInquiryItem(item.productId, { quantity: qtyInput.value });
+        });
+        qtyLabel.append(qtyInput);
+
+        const noteLabel = create("label");
+        noteLabel.append(create("span", undefined, t("common.note")));
+        const noteInput = create("input", "field-input inquiry-input-sm");
+        noteInput.type = "text";
+        noteInput.value = item.note;
+        noteInput.placeholder = t("common.notePh");
+        noteInput.maxLength = 300;
+        noteInput.addEventListener("input", () => {
+          updateInquiryItem(item.productId, { note: noteInput.value });
+        });
+        noteLabel.append(noteInput);
+
+        fields.append(qtyLabel, noteLabel);
+        li.append(top, fields);
+        listEl.append(li);
+      });
+    };
+
+    const setSubmitting = (submitting: boolean) => {
+      submitBtn.disabled = submitting;
+      submitBtn.textContent = submitting
+        ? t("inquiry.submitting")
+        : `${t("inquiry.submit")} →`;
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setError(null);
+
+      const data = new FormData(form);
+      const get = (key: string) => String(data.get(key) ?? "").trim();
+      const name = get("name");
+      const email = get("email");
+      const message = get("message");
+      const items = $inquiryItems.get();
+
+      if (!name || !email) {
+        setError(t("inquiry.required"));
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError(t("inquiry.emailInvalid"));
+        return;
+      }
+      if (items.length === 0 && message.length < 5) {
+        setError(t("inquiry.required"));
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        // Frontend-only demo: validate in the browser, then show lead-gen CTA.
+        // No /api request, no uploads, no data stored or sent.
+        clearInquiry();
+        form.reset();
+        setError(null);
+        layout.hidden = true;
+        success.hidden = false;
+      } finally {
+        setSubmitting(false);
+      }
+    });
+
+    anotherBtn?.addEventListener("click", () => {
+      success.hidden = true;
+      layout.hidden = false;
+      setError(null);
+    });
+
+    $inquiryItems.subscribe(renderItems);
+    renderItems();
+  }
+</script>

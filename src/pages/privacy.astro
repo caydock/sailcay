@@ -1,0 +1,81 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { publicConfig } from "@config/public";
+---
+
+<Layout
+  title="Privacy Policy"
+  description={`How ${publicConfig.brand.name} collects, uses, and protects your information.`}
+  breadcrumbs={[
+    { name: "Home", href: "/" },
+    { name: "Privacy Policy" },
+  ]}
+>
+  <section class="page-hero page-hero--compact">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Legal</p>
+      <h1 class="page-hero__title">Privacy Policy</h1>
+      <p class="page-hero__lede">How SailCay B2B collects, uses and protects the information you share with us.</p>
+    </div>
+  </section>
+
+  <div class="page-width py-10">
+    <article class="prose mx-auto max-w-3xl">
+      <p>
+        This website is operated by <strong>{publicConfig.brand.name}</strong>. We respect your privacy
+        and only collect information needed to respond to your inquiries and manage our business relationship.
+      </p>
+
+      <h2>Information we collect</h2>
+      <ul>
+        <li>
+          <strong>Inquiry information</strong> you submit through our inquiry or contact forms:
+          name, work email, company name, phone / WhatsApp, country, message and any files you attach.
+        </li>
+        <li>
+          <strong>Technical information</strong> automatically collected by our hosting provider, such as IP address,
+          browser type, requested pages and basic security logs.
+        </li>
+        <li>
+          <strong>Local browser storage</strong> — your inquiry list is stored in your browser to make it easy to
+          request quotes. You can clear it at any time by removing items or clearing site data.
+        </li>
+      </ul>
+
+      <h2>How we use information</h2>
+      <ul>
+        <li>Respond to inquiries, prepare quotations and follow up on your requests</li>
+        <li>Send transactional emails such as inquiry acknowledgements and order-related updates</li>
+        <li>Protect the website, prevent spam and abuse, and maintain internal business records</li>
+        <li>Comply with applicable legal and accounting obligations</li>
+      </ul>
+
+      <h2>Sharing and processors</h2>
+      <p>
+        We do not sell your personal information. We use service providers to operate this website, including
+        Cloudflare (hosting, database and file storage) and email delivery providers. They process data only as
+        needed to provide those services.
+      </p>
+
+      <h2>Retention</h2>
+      <p>
+        Inquiry records and related business correspondence are retained for as long as needed to respond to your
+        request and maintain our business relationship, or as required by law.
+      </p>
+
+      <h2>Your choices</h2>
+      <p>
+        You may request access, correction or deletion of your inquiry data by contacting us at
+        <a class="underline" href={`mailto:${publicConfig.brand.contactEmail}`}>{publicConfig.brand.contactEmail}</a>.
+        We may need to verify your identity before acting on a request.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy can be sent to
+        <a class="underline" href={`mailto:${publicConfig.brand.contactEmail}`}>{publicConfig.brand.contactEmail}</a>.
+      </p>
+      <p class="opacity-60">This is template legal copy — review and adapt it with a qualified professional before publishing.</p>
+    </article>
+  </div>
+</Layout>

@@ -1,0 +1,142 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Breadcrumbs from "@modules/layout/components/Breadcrumbs.astro";
+import { listPublishedPosts, getPublishedBySlug } from "@lib/demo-store";
+import { renderMarkdown } from "@lib/blog";
+import type { BreadcrumbCrumb } from "@lib/breadcrumbs";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return listPublishedPosts({ limit: 1000 }).map((post) => ({
+    params: { slug: post.slug },
+  }));
+}
+
+const slug = Astro.params.slug ?? "";
+const post = slug ? getPublishedBySlug(slug) : null;
+if (!post) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+
+const html = renderMarkdown(post.body);
+const pageTitle = post.seoTitle || post.title;
+const pageDescription =
+  post.seoDescription || post.excerpt || `Read ${post.title} on SailCay B2B.`;
+
+const crumbs: BreadcrumbCrumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Blog", href: "/blog" },
+  { name: post.title },
+];
+
+function fmtDate(epoch: number | null): string {
+  if (!epoch) return "";
+  return new Date(epoch * 1000).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  breadcrumbs={crumbs}
+  showBreadcrumbNav={false}
+>
+  <article class="page-width blog-post py-12 md:py-16">
+    <Breadcrumbs items={crumbs} inset />
+    <h1 class="section-heading text-left">{post.title}</h1>
+    <div class="blog-post__meta mt-4">
+      {
+        post.publishedAt && (
+          <time datetime={new Date(post.publishedAt * 1000).toISOString()}>
+            {fmtDate(post.publishedAt)}
+          </time>
+        )
+      }
+      {
+        post.authorName && (
+          <span class="blog-post__author"> · {post.authorName}</span>
+        )
+      }
+    </div>
+
+    {
+      post.coverImage && (
+        <img
+          src={post.coverImage}
+          alt=""
+          class="blog-post__cover mt-10"
+        />
+      )
+    }
+
+    <div class="blog-post__content mt-10" set:html={html} />
+  </article>
+</Layout>
+
+<style>
+  .blog-post__meta {
+    font-size: 0.95rem;
+    opacity: 0.6;
+  }
+  .blog-post__cover {
+    width: 100%;
+    max-height: 28rem;
+    object-fit: cover;
+  }
+  .blog-post__content {
+    max-width: 42rem;
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+  .blog-post__content :global(h2) {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+  .blog-post__content :global(h3) {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+  .blog-post__content :global(p) {
+    margin: 0 0 1.1rem;
+  }
+  .blog-post__content :global(ul),
+  .blog-post__content :global(ol) {
+    margin: 0 0 1.1rem;
+    padding-left: 1.35rem;
+  }
+  .blog-post__content :global(li) {
+    margin-bottom: 0.35rem;
+  }
+  .blog-post__content :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .blog-post__content :global(blockquote) {
+    margin: 0 0 1.1rem;
+    padding-left: 1rem;
+    border-left: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+    opacity: 0.85;
+  }
+  .blog-post__content :global(img) {
+    max-width: 100%;
+    height: auto;
+    margin: 1.25rem 0;
+  }
+  .blog-post__content :global(pre) {
+    overflow-x: auto;
+    padding: 1rem;
+    margin: 0 0 1.1rem;
+    background: color-mix(in oklab, currentColor 6%, transparent);
+    font-size: 0.9rem;
+  }
+  .blog-post__content :global(code) {
+    font-size: 0.92em;
+  }
+</style>

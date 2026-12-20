@@ -1,0 +1,240 @@
+---
+import { publicConfig } from "@config/public";
+import {
+  DEFAULT_STORE_SETTINGS,
+  getStoreSettings,
+  type StoreSettingsPublic,
+} from "@lib/store-settings";
+import { OFFICIAL_SITE_URL_WITH_UTM } from "@config/official";
+import AnnouncementBar from "@modules/layout/components/AnnouncementBar.astro";
+import Breadcrumbs from "@modules/layout/components/Breadcrumbs.astro";
+import Footer from "@modules/layout/components/Footer.astro";
+import Nav from "@modules/layout/components/Nav.astro";
+import InquirySidebar from "@modules/layout/components/InquirySidebar.astro";
+import "@styles/global.css";
+import { buildBreadcrumbs, type BreadcrumbCrumb } from "@lib/breadcrumbs";
+import { buildMediaUrl } from "@lib/media";
+import { breadcrumbLd, organizationLd, safeJsonLd } from "@lib/seo/jsonld";
+import { getLocale, getLocaleMeta, t } from "../i18n";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "product";
+  noindex?: boolean;
+  jsonLd?: Array<Record<string, unknown>>;
+  skipDefaultOrganization?: boolean;
+  breadcrumbs?: BreadcrumbCrumb[] | false;
+  showBreadcrumbNav?: boolean;
+}
+
+const SITE_NAME = publicConfig.brand.name;
+const DEFAULT_DESCRIPTION =
+  publicConfig.brand.tagline || t("common.requestQuote");
+
+const {
+  title,
+  description = DEFAULT_DESCRIPTION,
+  image,
+  type = "website",
+  noindex = false,
+  jsonLd: extraJsonLd = [],
+  skipDefaultOrganization = false,
+  breadcrumbs: breadcrumbsProp,
+  showBreadcrumbNav = true,
+} = Astro.props;
+
+const locale = getLocale();
+const localeMeta = getLocaleMeta(locale);
+
+const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const configuredSiteUrl = new URL(publicConfig.site.url);
+const canonicalUrl = new URL(
+  Astro.url.pathname,
+  Astro.site ?? configuredSiteUrl,
+);
+const siteOrigin = (Astro.site ?? configuredSiteUrl).origin.replace(/\/$/, "");
+
+const breadcrumbItems: BreadcrumbCrumb[] =
+  breadcrumbsProp === false
+    ? []
+    : (breadcrumbsProp ?? buildBreadcrumbs(Astro.url.pathname, title));
+
+const storeSettings: StoreSettingsPublic = await getStoreSettings();
+const toAbsoluteUrl = (value: string) =>
+  new URL(value, canonicalUrl.origin).href;
+const defaultOgImage = toAbsoluteUrl(buildMediaUrl("/og-default.png"));
+const resolvedImage = toAbsoluteUrl(
+  image ? buildMediaUrl(image) : defaultOgImage,
+);
+
+const fallbackSettings: StoreSettingsPublic = {
+  ...DEFAULT_STORE_SETTINGS,
+  ...storeSettings,
+};
+
+const jsonLdBlocks: string[] = [];
+if (!skipDefaultOrganization) {
+  jsonLdBlocks.push(
+    safeJsonLd(
+      organizationLd(
+        fallbackSettings,
+        siteOrigin,
+        buildMediaUrl("/apple-touch-icon.png"),
+      ),
+    ),
+  );
+}
+const extraHasBreadcrumbList = extraJsonLd.some(
+  (block) => block["@type"] === "BreadcrumbList",
+);
+if (breadcrumbItems.length >= 2 && !extraHasBreadcrumbList) {
+  jsonLdBlocks.push(
+    safeJsonLd(
+      breadcrumbLd(
+        breadcrumbItems.map((item, index) => {
+          const isLast = index === breadcrumbItems.length - 1;
+          const path = isLast || !item.href ? canonicalUrl.pathname : item.href;
+          return {
+            name: item.name,
+            url: new URL(path, siteOrigin).href,
+          };
+        }),
+      ),
+    ),
+  );
+}
+for (const block of extraJsonLd) {
+  jsonLdBlocks.push(safeJsonLd(block));
+}
+---
+
+<!doctype html>
+<html lang={localeMeta.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#11161c" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    {resolvedImage && <meta property="og:image" content={resolvedImage} />}
+    {
+      resolvedImage && (
+        <meta property="og:image:secure_url" content={resolvedImage} />
+      )
+    }
+
+    <meta
+      name="twitter:card"
+      content={type === "product" ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {resolvedImage && <meta name="twitter:image" content={resolvedImage} />}
+  </head>
+  <body>
+    <div class="site-frame">
+      <a
+        class="demo-strip"
+        href={OFFICIAL_SITE_URL_WITH_UTM}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="demo-strip__tag">Open-source demo</span>
+        <span class="demo-strip__text">
+          Frontend-only edition — admin, RFQ inbox &amp; Cloudflare backend are in the full template.
+        </span>
+        <span class="demo-strip__cta">Get SailCay B2B →</span>
+      </a>
+      {
+        storeSettings.announcementEnabled &&
+          storeSettings.announcementText?.trim() && (
+            <AnnouncementBar
+              text={storeSettings.announcementText.trim()}
+              href={storeSettings.announcementLink ?? undefined}
+            />
+          )
+      }
+      <Nav />
+      <main class="site-main">
+        {
+          showBreadcrumbNav && breadcrumbItems.length > 0 && (
+            <Breadcrumbs items={breadcrumbItems} />
+          )
+        }
+        <slot />
+      </main>
+      <Footer />
+      <InquirySidebar />
+    </div>
+
+    {
+      jsonLdBlocks.map((body) => (
+        <script type="application/ld+json" set:html={body} />
+      ))
+    }
+  </body>
+</html>
+
+<style>
+  .demo-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.55rem 1rem;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-decoration: none;
+  }
+  .demo-strip__tag {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .demo-strip__cta {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    white-space: nowrap;
+  }
+  .site-frame {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    flex-direction: column;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .site-main {
+    flex: 1;
+    width: 100%;
+  }
+</style>

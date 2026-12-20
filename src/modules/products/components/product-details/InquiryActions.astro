@@ -1,0 +1,65 @@
+---
+import { t } from "../../../../i18n";
+
+interface Props {
+  productId: string;
+  slug: string;
+  title: string;
+  thumbnail?: string | null;
+}
+
+const { productId, slug, title, thumbnail = null } = Astro.props as Props;
+const product = { id: productId, slug, title, thumbnail };
+---
+
+<div class="mt-2 flex flex-col gap-3 sm:flex-row">
+  <button
+    type="button"
+    class="btn btn-primary"
+    data-inquiry-action="send"
+    data-product={JSON.stringify(product)}
+  >
+    {t("common.sendInquiry")}
+  </button>
+  <button
+    type="button"
+    class="btn btn-secondary"
+    data-inquiry-action="add"
+    data-product={JSON.stringify(product)}
+  >
+    {t("common.addToInquiry")}
+  </button>
+</div>
+
+<script>
+  import { addToInquiry } from "@lib/stores/inquiry";
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-inquiry-action]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        try {
+          const product = JSON.parse(
+            button.dataset.product || "{}",
+          ) as {
+            id?: string;
+            slug?: string;
+            title?: string;
+            thumbnail?: string | null;
+          };
+          if (!product.id || !product.title) return;
+          addToInquiry({
+            id: product.id,
+            slug: product.slug || product.id,
+            title: product.title,
+            thumbnail: product.thumbnail ?? null,
+          });
+          if (button.dataset.inquiryAction === "send") {
+            window.location.href = "/inquiry";
+          }
+        } catch {
+          // Ignore malformed product data and keep the page usable.
+        }
+      });
+    });
+</script>

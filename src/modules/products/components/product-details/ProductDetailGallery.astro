@@ -1,0 +1,85 @@
+---
+/**
+ * Full-width stacked detail images below the PDP buy box.
+ * Uses secondary product photos (skips the first hero shot).
+ */
+import { buildMediaUrl } from "@lib/media";
+
+interface Props {
+  images: { url: string }[];
+  alt: string;
+  /** Skip the first N images already featured in the top carousel. Default 1. */
+  skip?: number;
+}
+
+const { images, alt, skip = 1 } = Astro.props;
+const detailImages = images.slice(skip).filter((img) => Boolean(img?.url));
+---
+
+{
+  detailImages.length > 0 && (
+    <section class="product-detail-gallery" aria-label="Product detail images">
+      <div class="page-width product-detail-gallery__inner">
+        {detailImages.map((image, index) => (
+          <figure class="product-detail-gallery__figure">
+            <img
+              src={buildMediaUrl(image.url)}
+              alt={`${alt} — detail ${index + 1}`}
+              width="1200"
+              height="1500"
+              loading="lazy"
+              decoding="async"
+              class="product-detail-gallery__img"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .product-detail-gallery {
+    margin-top: 2.5rem;
+    padding: 2.5rem 0 3.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 2.5%, var(--color-surface));
+  }
+
+  .product-detail-gallery__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 750px) {
+    .product-detail-gallery {
+      margin-top: 3.5rem;
+      padding: 3.5rem 0 4.5rem;
+    }
+
+    .product-detail-gallery__inner {
+      gap: 1.75rem;
+    }
+  }
+
+  .product-detail-gallery__figure {
+    margin: 0;
+    overflow: hidden;
+    background: #ebebeb;
+  }
+
+  .product-detail-gallery__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (min-width: 990px) {
+    .product-detail-gallery__img {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+{
+  "name": "sailcay-b2b-open",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SailCay B2B Open — an open-source, frontend-only B2B manufacturer website demo (Astro + Tailwind CSS). Full template with admin, RFQ inbox and Cloudflare backend at SailCay.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "6.1.1",
+    "clsx": "^2.1.1",
+    "marked": "^18.0.9",
+    "nanostores": "^1.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "vite": "7.3.6"
+  }
+}

@@ -1,0 +1,187 @@
+---
+interface Props {
+  images: { url: string }[];
+  alt: string;
+}
+
+const { images, alt } = Astro.props as Props;
+---
+
+{
+  images.length > 0 && (
+    <div class="product-carousel" data-carousel>
+      <button
+        type="button"
+        class="product-carousel__main"
+        data-carousel-open
+        aria-label="Preview image"
+      >
+        <img
+          src={images[0].url}
+          alt={alt}
+          loading="eager"
+          decoding="async"
+          draggable="false"
+          data-carousel-main
+        />
+      </button>
+
+      {images.length > 1 && (
+        <div class="product-carousel__thumbs">
+          {images.map((image, index) => (
+            <button
+              type="button"
+              class:list={[
+                "product-carousel__thumb",
+                index === 0 && "is-active",
+              ]}
+              data-carousel-thumb={index}
+              data-src={image.url}
+              aria-label={`View image ${index + 1}`}
+            >
+              <img
+                src={image.url}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="product-carousel__lightbox" data-carousel-lightbox hidden>
+        <img src={images[0].url} alt={alt} data-carousel-preview />
+      </div>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-carousel]").forEach((root) => {
+    const main = root.querySelector<HTMLImageElement>("[data-carousel-main]");
+    const preview = root.querySelector<HTMLImageElement>(
+      "[data-carousel-preview]",
+    );
+    const openButton = root.querySelector<HTMLButtonElement>(
+      "[data-carousel-open]",
+    );
+    const lightbox = root.querySelector<HTMLElement>("[data-carousel-lightbox]");
+    const thumbs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-carousel-thumb]"),
+    );
+    if (!main || !preview || !openButton || !lightbox) return;
+
+    const selectImage = (index: number) => {
+      const thumb = thumbs[index];
+      if (!thumb?.dataset.src) return;
+      main.src = thumb.dataset.src;
+      preview.src = thumb.dataset.src;
+      thumbs.forEach((item, i) => item.classList.toggle("is-active", i === index));
+    };
+
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener("click", () => selectImage(index));
+    });
+
+    const closeLightbox = () => {
+      lightbox.hidden = true;
+      document.body.style.overflow = "";
+    };
+
+    openButton.addEventListener("click", () => {
+      preview.src = main.src;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !lightbox.hidden) closeLightbox();
+    });
+  });
+</script>
+
+<style>
+  .product-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .product-carousel__main {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--color-surface-dark);
+    cursor: pointer;
+  }
+
+  .product-carousel__main img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-carousel__thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .product-carousel__thumb {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-dark);
+    cursor: pointer;
+  }
+
+  .product-carousel__thumb.is-active {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+  }
+
+  .product-carousel__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-carousel__lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgb(0 0 0 / 50%);
+    cursor: zoom-out;
+  }
+
+  .product-carousel__lightbox[hidden] {
+    display: none;
+  }
+
+  .product-carousel__lightbox img {
+    max-width: min(48rem, 100%);
+    max-height: 85vh;
+    object-fit: contain;
+    cursor: default;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { publicConfig } from "@config/public";
+---
+
+<Layout
+  title="Terms of Service"
+  description={`Terms that apply when you use the ${publicConfig.brand.name} website and request quotations.`}
+  breadcrumbs={[
+    { name: "Home", href: "/" },
+    { name: "Terms of Service" },
+  ]}
+>
+  <section class="page-hero page-hero--compact">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Legal</p>
+      <h1 class="page-hero__title">Terms of Service</h1>
+      <p class="page-hero__lede">The terms that apply when you use this website and request quotations.</p>
+    </div>
+  </section>
+
+  <div class="page-width py-10">
+    <article class="prose mx-auto max-w-3xl">
+      <p>
+        These terms govern your use of the <strong>{publicConfig.brand.name}</strong> website. By using this site you
+        agree to these terms.
+      </p>
+
+      <h2>Website information and quotations</h2>
+      <ul>
+        <li>Product information on this website is for general reference and may be updated without notice.</li>
+        <li>Submitting an inquiry does not create a binding contract. Prices, MOQ, lead times, specifications and
+          payment terms become binding only when confirmed in a written quotation, proforma invoice or sales contract.</li>
+        <li>Product images, packaging and specifications may vary slightly between production batches. Please confirm
+          the approved sample before mass production.</li>
+      </ul>
+
+      <h2>Intellectual property</h2>
+      <p>
+        Content on this website — including text, logos, product photos and downloads — belongs to
+        {publicConfig.brand.name} or its licensors and may not be copied for commercial use without written permission.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p>
+        You agree not to misuse this website, submit fraudulent inquiries, upload malicious files, or attempt to access
+        restricted administration areas.
+      </p>
+
+      <h2>Third-party links</h2>
+      <p>
+        This website may link to third-party websites or services. We are not responsible for their content or privacy practices.
+      </p>
+
+      <h2>Limitation of liability</h2>
+      <p>
+        To the fullest extent permitted by law, {publicConfig.brand.name} is not liable for indirect or consequential
+        losses arising from use of this website. Liability related to a confirmed sale is governed by the applicable
+        sales contract.
+      </p>
+
+      <h2>Governing law</h2>
+      <p>
+        These terms are governed by the laws of the jurisdiction where {publicConfig.brand.name} is registered, unless
+        otherwise agreed in a written contract.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms can be sent to
+        <a class="underline" href={`mailto:${publicConfig.brand.contactEmail}`}>{publicConfig.brand.contactEmail}</a>.
+      </p>
+      <p class="opacity-60">This is template legal copy — review and adapt it with a qualified professional before publishing.</p>
+    </article>
+  </div>
+</Layout>

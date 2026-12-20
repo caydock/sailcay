@@ -1,0 +1,21 @@
+---
+interface Props {
+  text: string;
+  href?: string | null;
+}
+
+const { text, href } = Astro.props;
+const link = href?.trim() || "";
+---
+
+<div class="announcement-bar" role="region" aria-label="Announcement">
+  {
+    link ? (
+      <a class="announcement-bar__text announcement-bar__link" href={link}>
+        {text}
+      </a>
+    ) : (
+      <p class="announcement-bar__text">{text}</p>
+    )
+  }
+</div>

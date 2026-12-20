@@ -1,0 +1,95 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { getContentPageBySlug, listContentPages } from "@lib/demo-store";
+import { renderMarkdown } from "@lib/blog";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return listContentPages().map((row) => ({ params: { slug: row.slug } }));
+}
+
+const slug = Astro.params.slug;
+if (!slug) return Astro.redirect("/not-found");
+
+const found = getContentPageBySlug(slug);
+if (!found) return Astro.redirect("/not-found");
+
+const page = {
+  title: found.title,
+  body: found.body,
+  seoTitle: found.seoTitle,
+  seoDescription: found.seoDescription,
+};
+const htmlContent = renderMarkdown(page.body || "");
+const heroPhoto =
+  slug === "about"
+    ? "/images/site/engineering-team.webp"
+    : slug === "oem-odm"
+      ? "/images/site/inspection-tablet.webp"
+      : slug === "quality"
+        ? "/images/site/quality-control.webp"
+        : "/images/site/factory-floor.webp";
+---
+
+<Layout
+  title={page.seoTitle || page.title}
+  description={page.seoDescription || page.title}
+>
+  <section class="page-hero page-hero--compact" style={`--hero-image:url('${heroPhoto}')`}>
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Company / {slug}</p>
+      <h1 class="page-hero__title">{page.title}</h1>
+      {page.seoDescription && <p class="page-hero__lede">{page.seoDescription}</p>}
+    </div>
+  </section>
+
+  <div class="page-width py-10 md:py-14">
+    <article class="page-article">
+      <div class="prose" set:html={htmlContent} />
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .page-article {
+    max-width: 50rem;
+    margin: 0 auto;
+  }
+  .page-article :global(.prose) {
+    font-size: 1.02rem;
+  }
+  .page-article :global(.prose h1:first-child) {
+    display: none;
+  }
+  .page-article :global(.prose h2) {
+    margin-top: 2.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .page-article :global(.prose h2:first-of-type) {
+    margin-top: 0;
+  }
+  .page-article :global(.prose h3) {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .page-article :global(.prose p:first-of-type) {
+    font-size: 1.1rem;
+    line-height: 1.75;
+    color: var(--color-ink);
+  }
+  .page-article :global(.prose blockquote) {
+    padding: 0.9rem 1.2rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface-raised);
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+  }
+</style>

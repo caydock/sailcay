@@ -1,0 +1,55 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { listCategoriesForStorefront, listRootCategoriesForStorefront } from "@lib/demo-store";
+
+export const prerender = true;
+
+const rootCategories = listRootCategoriesForStorefront();
+const allCategories = listCategoriesForStorefront();
+let error: Error | undefined;
+const childrenOf = (parentId: string) => allCategories.filter((c) => c.parentId === parentId);
+---
+
+<Layout title="Product categories" description="Browse product categories.">
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/workshop-tools.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Catalog index</p>
+      <h1 class="page-hero__title">Product categories</h1>
+      <p class="page-hero__lede">Find the right product line for your market.</p>
+    </div>
+  </section>
+  <div class="page-width py-8 md:py-10">
+    {error && <p class="mb-6 text-center text-accent">{error.message}</p>}
+    {!error && rootCategories.length === 0 && (
+      <p class="text-center opacity-70">
+        No categories yet. <a class="underline hover:text-accent" href="/store">Browse products</a>
+      </p>
+    )}
+    {rootCategories.length > 0 && (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rootCategories.map((root, i) => {
+          const children = childrenOf(root.id);
+          return (
+            <div class="border border-ink/10 bg-[var(--color-surface-raised)] p-6">
+              <p class="font-mono text-[0.68rem] font-semibold tracking-[0.08em] text-accent">
+                {String(i + 1).padStart(2, "0")} / {root.productCount} products
+              </p>
+              <a href={`/store/categories/${root.slug}`} class="mt-4 block font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.03em] hover:text-accent">
+                {root.title}
+              </a>
+              {children.length > 0 && (
+                <nav class="mt-4 flex flex-wrap gap-x-4 gap-y-2" aria-label={`${root.title} subcategories`}>
+                  {children.map((c) => (
+                    <a href={`/store/categories/${c.slug}`} class="border-b border-ink/20 pb-0.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] hover:border-accent hover:text-accent">
+                      {c.title}
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</Layout>

@@ -1,0 +1,179 @@
+---
+import Layout from "@layouts/Layout.astro";
+import ContactForm from "@modules/layout/components/ContactForm.astro";
+import {
+  getStoreSettings,
+  resolveContactInbox,
+} from "@lib/store-settings";
+import { t } from "../i18n";
+
+export const prerender = true;
+
+const settings = await getStoreSettings();
+const contactEmail = resolveContactInbox(settings.contactEmail);
+const supportHours = settings.supportHours || "";
+---
+
+<Layout
+  title={t("contact.metaTitle")}
+  description={`${t("contact.intro")} ${settings.storeName}`}
+  breadcrumbs={[
+    { name: t("nav.home"), href: "/" },
+    { name: t("contact.metaTitle") },
+  ]}
+>
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/warehouse-logistics.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">{t("contact.eyebrow")}</p>
+      <h1 class="page-hero__title">{t("contact.title")}</h1>
+      <p class="page-hero__lede">{t("contact.intro")}</p>
+    </div>
+  </section>
+
+  <section class="page-width py-8 md:py-12">
+    <div class="contact-grid">
+      <aside class="contact-card">
+        <p class="contact-card__label">Direct contact</p>
+        <h2 class="contact-card__title">{t("contact.reachUs")}</h2>
+        <dl class="contact-list">
+          <div>
+            <dt>{t("contact.email")}</dt>
+            <dd><a href={`mailto:${contactEmail}`}>{contactEmail}</a></dd>
+          </div>
+          {settings.phone && (
+            <div>
+              <dt>{t("contact.phone")}</dt>
+              <dd>{settings.phone}</dd>
+            </div>
+          )}
+          {settings.whatsapp && settings.whatsapp !== settings.phone && (
+            <div>
+              <dt>WhatsApp</dt>
+              <dd>{settings.whatsapp}</dd>
+            </div>
+          )}
+          {settings.address && (
+            <div>
+              <dt>{t("contact.address")}</dt>
+              <dd>{settings.address}</dd>
+            </div>
+          )}
+          {supportHours && (
+            <div>
+              <dt>{t("contact.hours")}</dt>
+              <dd>{supportHours}</dd>
+            </div>
+          )}
+        </dl>
+        <div class="contact-card__cta">
+          <p>{t("inquiry.title")}</p>
+          <a href="/inquiry" class="btn btn-primary w-full">
+            {t("nav.getQuote")} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+
+      <div class="contact-form-panel">
+        <p class="contact-form-panel__label">Send a message</p>
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 920px) {
+    .contact-grid {
+      grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+  .contact-card {
+    padding: 1.75rem 1.6rem;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    border: 1px solid var(--color-surface-dark);
+  }
+  .contact-card__label {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .contact-card__title {
+    margin: 0 0 1.4rem;
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--color-ink-on-dark);
+  }
+  .contact-list {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid rgba(242, 239, 231, 0.14);
+  }
+  .contact-list dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 231, 0.45);
+  }
+  .contact-list dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(242, 239, 231, 0.88);
+    overflow-wrap: anywhere;
+  }
+  .contact-list a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .contact-card__cta {
+    margin-top: 1.6rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(242, 239, 231, 0.14);
+  }
+  .contact-card__cta p {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-on-dark);
+  }
+  .contact-form-panel {
+    padding: 1.5rem;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+  }
+  @media (min-width: 640px) {
+    .contact-form-panel {
+      padding: 1.9rem;
+    }
+  }
+  .contact-form-panel__label {
+    margin: 0 0 1.4rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+</style>

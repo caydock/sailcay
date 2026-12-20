@@ -1,0 +1,210 @@
+---
+/**
+ * Slide-over inquiry list (replaces the 2C cart drawer).
+ * Pure Astro shell + vanilla script; state comes from the nanostores store.
+ */
+import { t } from "../../../i18n";
+---
+
+<div
+  class="inquiry-backdrop"
+  data-inquiry-backdrop
+  aria-hidden="true"
+></div>
+
+<div
+  class="inquiry-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t("inquiry.sidebarTitle")}
+  data-inquiry-drawer
+>
+  <div class="inquiry-drawer__head">
+    <div>
+      <p class="inquiry-drawer__kicker">
+        RFQ / <span data-inquiry-drawer-count>00</span> items
+      </p>
+      <h2 class="inquiry-drawer__title">{t("inquiry.sidebarTitle")}</h2>
+      <p class="inquiry-drawer__sub">{t("inquiry.sidebarSubtitle")}</p>
+    </div>
+    <button
+      type="button"
+      class="inquiry-drawer__close"
+      data-inquiry-close
+      aria-label="Close inquiry list">×</button>
+  </div>
+
+  <div class="inquiry-drawer__body" data-inquiry-drawer-body></div>
+
+  <div class="inquiry-drawer__foot" data-inquiry-drawer-foot hidden>
+    <a href="/inquiry" class="btn btn-primary w-full" data-inquiry-checkout>
+      {t("inquiry.sidebarCta")} <span aria-hidden="true">→</span>
+    </a>
+    <button
+      type="button"
+      class="inquiry-drawer__continue"
+      data-inquiry-continue
+    >
+      {t("inquiry.continueBrowsing")}
+    </button>
+  </div>
+</div>
+
+<script>
+  import {
+    $inquiryItems,
+    $isInquirySidebarOpen,
+    closeInquirySidebar,
+    initInquiry,
+    removeInquiryItem,
+    updateInquiryItem,
+  } from "@lib/stores/inquiry";
+  import { t } from "../../../i18n";
+
+  initInquiry();
+
+  const backdrop = document.querySelector<HTMLElement>("[data-inquiry-backdrop]");
+  const drawer = document.querySelector<HTMLElement>("[data-inquiry-drawer]");
+  const body = document.querySelector<HTMLElement>("[data-inquiry-drawer-body]");
+  const foot = document.querySelector<HTMLElement>("[data-inquiry-drawer-foot]");
+  const countEl = document.querySelector<HTMLElement>(
+    "[data-inquiry-drawer-count]",
+  );
+  const closeButton = document.querySelector<HTMLButtonElement>(
+    "[data-inquiry-close]",
+  );
+  const continueButton = document.querySelector<HTMLButtonElement>(
+    "[data-inquiry-continue]",
+  );
+  const checkoutLink = document.querySelector<HTMLAnchorElement>(
+    "[data-inquiry-checkout]",
+  );
+
+  const create = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+  ) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  const renderEmpty = () => {
+    if (!body) return;
+    const empty = create("div", "inquiry-drawer__empty");
+    empty.append(
+      create("span", "inquiry-drawer__empty-mark", "+"),
+      create("p", "inquiry-drawer__empty-title", t("inquiry.sidebarEmpty")),
+      create("p", "inquiry-drawer__empty-hint", t("inquiry.sidebarHint")),
+    );
+    const browse = create("a", "btn btn-secondary", t("inquiry.browseProducts"));
+    browse.setAttribute("href", "/store");
+    browse.addEventListener("click", () => closeInquirySidebar());
+    empty.append(browse);
+    body.replaceChildren(empty);
+  };
+
+  let lastKey = "";
+  const renderItems = () => {
+    if (!body || !foot) return;
+    const items = $inquiryItems.get();
+    const key = items
+      .map((item) => `${item.productId}|${item.title}|${item.thumbnail ?? ""}`)
+      .join("::");
+    if (key === lastKey) return;
+    lastKey = key;
+
+    if (countEl) countEl.textContent = String(items.length).padStart(2, "0");
+    foot.hidden = items.length === 0;
+
+    if (items.length === 0) {
+      renderEmpty();
+      return;
+    }
+
+    const list = create("ul", "inquiry-drawer__list");
+    for (const item of items) {
+      const li = create("li", "inquiry-drawer__item");
+      if (item.thumbnail) {
+        const img = create("img", "inquiry-drawer__thumb");
+        img.src = item.thumbnail;
+        img.alt = item.title;
+        img.width = 96;
+        img.height = 72;
+        img.loading = "lazy";
+        img.decoding = "async";
+        li.append(img);
+      }
+
+      const itemBody = create("div", "inquiry-drawer__item-body");
+      const link = create("a", "inquiry-drawer__item-title", item.title);
+      link.href = `/store/${item.slug}`;
+      link.addEventListener("click", () => closeInquirySidebar());
+
+      const row = create("div", "inquiry-drawer__item-row");
+      const qtyLabel = create("label", "inquiry-drawer__qty");
+      qtyLabel.append(create("span", undefined, t("inquiry.qtyLabel")));
+      const input = create("input", "field-input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.value = item.quantity;
+      input.placeholder = "1";
+      input.maxLength = 20;
+      input.addEventListener("input", () => {
+        updateInquiryItem(item.productId, { quantity: input.value });
+      });
+      qtyLabel.append(input);
+
+      const remove = create(
+        "button",
+        "inquiry-drawer__remove",
+        t("common.remove"),
+      );
+      remove.type = "button";
+      remove.addEventListener("click", () => {
+        removeInquiryItem(item.productId);
+      });
+
+      row.append(qtyLabel, remove);
+      itemBody.append(link, row);
+      li.append(itemBody);
+      list.append(li);
+    }
+    body.replaceChildren(list);
+  };
+
+  let lastOpen: boolean | null = null;
+  const syncOpen = () => {
+    const open = $isInquirySidebarOpen.get();
+    backdrop?.classList.toggle("is-open", open);
+    drawer?.classList.toggle("is-open", open);
+    drawer?.setAttribute("aria-hidden", String(!open));
+    backdrop?.setAttribute("aria-hidden", String(!open));
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open && lastOpen !== true) {
+      const focusable = drawer?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      focusable?.focus();
+    }
+    lastOpen = open;
+  };
+
+  backdrop?.addEventListener("click", () => closeInquirySidebar());
+  closeButton?.addEventListener("click", () => closeInquirySidebar());
+  continueButton?.addEventListener("click", () => closeInquirySidebar());
+  checkoutLink?.addEventListener("click", () => closeInquirySidebar());
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $isInquirySidebarOpen.get()) {
+      closeInquirySidebar();
+    }
+  });
+
+  $inquiryItems.subscribe(renderItems);
+  $isInquirySidebarOpen.subscribe(syncOpen);
+  renderItems();
+  syncOpen();
+</script>

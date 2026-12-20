@@ -1,0 +1,42 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { listCollectionsForStorefront } from "@lib/demo-store";
+
+export const prerender = true;
+
+const collections = listCollectionsForStorefront();
+let error: Error | undefined;
+---
+
+<Layout title="Collections" description="Browse product collections.">
+  <section class="page-hero page-hero--compact" style="--hero-image:url('/images/site/warehouse-logistics.webp')">
+    <div class="page-width page-hero__inner">
+      <p class="eyebrow">Catalog index</p>
+      <h1 class="page-hero__title">Collections</h1>
+      <p class="page-hero__lede">Browse products grouped by application and market.</p>
+    </div>
+  </section>
+  <div class="page-width py-8 md:py-10">
+    {error && <p class="mb-6 text-center text-accent">{error.message}</p>}
+    {!error && collections.length === 0 && (
+      <p class="text-center opacity-70">
+        No collections yet. <a class="underline hover:text-accent" href="/store">Browse products</a>
+      </p>
+    )}
+    {collections.length > 0 && (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {collections.map((c, i) => (
+          <a href={`/store/collections/${c.slug}`} class="group border border-ink/10 bg-[var(--color-surface-raised)] p-6 transition hover:border-ink">
+            <p class="font-mono text-[0.68rem] font-semibold tracking-[0.08em] text-accent">
+              {String(i + 1).padStart(2, "0")} / {c.productCount} products
+            </p>
+            <h2 class="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.03em] group-hover:text-accent">
+              {c.title}
+            </h2>
+            {c.description && <p class="mt-2 text-sm leading-6 text-[var(--color-ink-soft)]">{c.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Layout>
