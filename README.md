@@ -14,8 +14,8 @@
 **中文 | [English](./README.en.md)**
 
 > **范围说明**  
-> 本仓库是 **SailCay 轻量前台模板**，只提供基础模板样式和静态前台页面，**不包含**询盘持久化、邮件通知、后台管理、MCP、登录认证、数据库、文件上传等后端能力。  
-> 想体验完整版（前台 + 后台 + RFQ 收件箱 + 邮件 + MCP + 多主题切换）：**[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
+> 本仓库是 **SailCay 轻量前台模板**，提供基础模板样式和静态前台页面。  
+> 如果需要后端、询盘、邮箱等完整能力，请升级 **SailCay Pro**：**[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
 > 官网：[https://sail.caydock.com](https://sail.caydock.com) · 联系邮箱：[sail@caydock.com](mailto:sail@caydock.com)
 
 ## 模板截图
@@ -28,7 +28,7 @@
 
 ![RFQ 询盘清单](docs/screenshots/inquiry.webp)
 
-> 截图为 SailCay B2B 模板页面示例（含示例数据）；本仓库提供同一套基础前台样式。后台、询盘存储、邮件和 MCP 仅包含在 SailCay Pro 完整版中。
+> 截图为 SailCay B2B 模板页面示例（含示例数据）；本仓库提供同一套基础前台样式。需要后台、询盘存储、邮件和 MCP 等完整能力，请升级 SailCay Pro。
 
 ## 包含什么
 
@@ -40,14 +40,9 @@
 - SEO：canonical、Open Graph、JSON-LD（Organization / Product / Breadcrumb）、sitemap、robots.txt
 - 100% 静态输出——不需要服务器运行时或数据库
 
-## 不包含什么
+## 升级 SailCay Pro
 
-- 后台管理 / CMS、登录认证、D1 / R2 数据库、文件上传、MCP 服务
-- 服务端询盘存储、买家自动回复或销售通知邮件
-- 支付或结账
-- 多主题样式切换（Pro Demo 支持 `?style=` 切换；本仓库只包含基础样式）
-
-本模板中提交的询盘**不会发送也不会存储**。表单成功页会引导访客前往 SailCay Pro Demo 和官网。
+本仓库提供纯静态前台模板。如果需要后端管理、询盘存储、邮箱通知、MCP、多主题切换等完整能力，请升级 **SailCay Pro**：[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)
 
 ## 快速开始
 
@@ -100,7 +95,7 @@ npm install
 npm run build
 npx wrangler deploy
 
-注意：这是 SailCay 轻量前台模板，不包含询盘存储、邮件、后台、MCP 和数据库能力。
+注意：这是 SailCay 轻量前台模板；如需询盘存储、邮件、后台、MCP 和数据库等能力，可升级 SailCay Pro（https://demo.sail.caydock.com/?style=industrial）。
 部署完成后告诉我最终访问地址。
 ```
 

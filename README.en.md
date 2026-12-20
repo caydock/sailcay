@@ -14,8 +14,8 @@
 **Lightweight, frontend-only B2B website template** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
 
 > **Scope notice**  
-> This repository is the **lightweight frontend base template** only. It provides the base template styles and static storefront pages. It does **not** include inquiry persistence, email notifications, admin panel, MCP, authentication, database, file uploads or other backend capabilities.  
-> Try the full **SailCay Pro** demo (frontend + admin + RFQ inbox + email + MCP): **[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
+> This repository is the **SailCay lightweight storefront template**, providing the base template styles and static storefront pages.  
+> For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
 > Official site: [https://sail.caydock.com](https://sail.caydock.com) · Contact: [sail@caydock.com](mailto:sail@caydock.com)
 
 ## Template screenshots
@@ -28,7 +28,7 @@
 
 ![RFQ inquiry list](docs/screenshots/inquiry.webp)
 
-> Screenshots show the SailCay B2B template pages with sample data; this repository ships the same base storefront style. Admin, inquiry persistence, email and MCP are available in SailCay Pro only.
+> Screenshots show the SailCay B2B template pages with sample data; this repository ships the same base storefront style. For admin, inquiry persistence, email and MCP, upgrade to SailCay Pro.
 
 ## What is included
 
@@ -40,14 +40,9 @@
 - SEO: canonical URLs, Open Graph, JSON-LD (Organization / Product / Breadcrumb), sitemap, robots.txt
 - 100% static output — no server runtime or database required
 
-## What is NOT included
+## Upgrade to SailCay Pro
 
-- Admin panel / CMS, authentication, D1/R2 database, file uploads, MCP server
-- Server-side inquiry storage, buyer auto-reply or sales notification emails
-- Payment or checkout
-- Multi-style theme switching (the Pro demo shows style switching via `?style=`; this repository ships the base style only)
-
-Inquiries submitted in this template are **not sent or stored**. Form success screens point visitors to the SailCay Pro demo and official site.
+This repository provides the pure static storefront template. For backend admin, inquiry storage, email notifications, MCP, multi-style themes and other full capabilities, upgrade to **SailCay Pro**: [https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)
 
 ## Quick start
 
@@ -100,7 +95,7 @@ Then run:
   npm run build
   npx wrangler deploy
 
-This is the lightweight frontend-only template: it does not include inquiry storage, email, admin, MCP or database features. Tell me the final deployed URL.
+This is the SailCay lightweight storefront template; for inquiry storage, email, admin, MCP and database features, upgrade to SailCay Pro (https://demo.sail.caydock.com/?style=industrial). Tell me the final deployed URL.
 ```
 
 > Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://demo.sail.caydock.com/?style=industrial
