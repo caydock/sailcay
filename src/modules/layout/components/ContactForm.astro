@@ -1,6 +1,6 @@
 ---
 import { t } from "../../../i18n";
-import { OFFICIAL_CONTACT_URL, OFFICIAL_SITE_URL_WITH_UTM } from "@config/official";
+import { OFFICIAL_CONTACT_URL, OFFICIAL_DEMO_URL_WITH_UTM, OFFICIAL_SITE_URL_WITH_UTM } from "@config/official";
 ---
 
 <form class="inquiry-form" data-contact-form novalidate>
@@ -89,16 +89,16 @@ import { OFFICIAL_CONTACT_URL, OFFICIAL_SITE_URL_WITH_UTM } from "@config/offici
   <p class="inquiry-success__title">Demo mode — nothing was sent</p>
   <p class="inquiry-success__body">
     This open-source edition is frontend-only. Inquiry delivery, the RFQ list and the admin inbox
-    are included in the full SailCay B2B template.
+    are included in SailCay Pro. This repository only provides the lightweight base frontend template.
   </p>
   <p class="inquiry-success__body">
-    <a class="btn btn-primary" href={OFFICIAL_CONTACT_URL} target="_blank" rel="noopener noreferrer">
-      Contact SailCay →
+    <a class="btn btn-primary" href={OFFICIAL_DEMO_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">
+      Try the full Pro demo →
     </a>
   </p>
   <p class="inquiry-success__body">
     <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">
-      Explore the full SailCay B2B template
+      Visit the SailCay official site
     </a>
   </p>
   <button type="button" class="btn btn-secondary" data-contact-reset>

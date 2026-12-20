@@ -1,17 +1,20 @@
-# SailCay B2B Open
+# SailCay
 
-**Open-source, frontend-only B2B manufacturer website demo** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)
 
-> This repository is the **frontend-only open-source edition**. It has no admin panel, database, API or email backend.
-> Looking for the complete SailCay B2B template with Admin, D1/R2 persistence, RFQ inbox, MCP and Cloudflare Email?
-> **[Visit the SailCay official site →](https://store-cay.pages.dev/?utm_source=sailcay_b2b_open&utm_medium=readme&utm_campaign=leadgen)** · [Live full demo](https://demo.caydock.com) · [Contact SailCay](https://store-cay.pages.dev/contact?utm_source=sailcay_b2b_open&utm_medium=readme&utm_campaign=leadgen)
+**Open-source, lightweight frontend-only B2B website template** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
+
+> **Scope notice**  
+> This repository is the **lightweight frontend base template** only. It provides the base template styles and static storefront pages. It does **not** include inquiry persistence, email notifications, admin panel, MCP, authentication, database, file uploads or other backend capabilities.  
+> Try the full **SailCay Pro** demo (frontend + admin + RFQ inbox + email + MCP): **[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
+> Official site: [https://sail.caydock.com](https://sail.caydock.com) · Contact: [sail@caydock.com](mailto:sail@caydock.com)
 
 ## What is included
 
-- Industrial-editorial responsive design (Astro components + global design tokens)
+- Industrial-editorial responsive base template (Astro components + design tokens)
 - Home page: hero, product previews, factory photos, categories, buyer feedback (sample data), blog
 - B2B catalog: all products, product detail pages, categories and collections
-- Client-side RFQ inquiry list (`localStorage`) and demo contact/inquiry forms with lead-gen handoff
+- Client-side RFQ inquiry list (`localStorage`) and static contact/inquiry demo forms
 - Blog, FAQ, company content pages (`/page/about`, `/page/oem-odm`, `/page/quality`), privacy & terms
 - SEO: canonical URLs, Open Graph, JSON-LD (Organization / Product / Breadcrumb), sitemap, robots.txt
 - 100% static output — no server runtime or database required
@@ -20,9 +23,10 @@
 
 - Admin panel / CMS, authentication, D1/R2 database, file uploads, MCP server
 - Server-side inquiry storage, buyer auto-reply or sales notification emails
-- Payment or checkout (demo forms show a frontend-only message)
+- Payment or checkout
+- Multi-style theme switching (the Pro demo shows style switching via `?style=`; this repository ships the base style only)
 
-Inquiries submitted in this demo are **not sent or stored**. The form success screen links to SailCay so visitors can contact us for the full template.
+Inquiries submitted in this template are **not sent or stored**. Form success screens point visitors to the SailCay Pro demo and official site.
 
 ## Quick start
 
@@ -34,6 +38,25 @@ npm run preview
 ```
 
 Optional environment variables: see [.env.example](./.env.example).
+
+## Deploy to Cloudflare
+
+This repository is ready for the Cloudflare **Deploy to Cloudflare** button:
+
+1. Click the button above
+2. Authorize GitHub and Cloudflare
+3. Cloudflare clones the repo to your account and provisions a Worker with static assets
+4. Build command: `npm run build`
+5. Deploy command: `npx wrangler deploy`
+
+No D1, R2, KV or secrets are required. You can also deploy manually:
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+Set `SITE_URL` at build time if your deployed origin differs from `https://sailcay.pages.dev`.
 
 ## Customize
 
@@ -49,19 +72,8 @@ Optional environment variables: see [.env.example](./.env.example).
 
 All people, companies, testimonials and product claims in the demo data are **fictional sample content** — replace them before using this project for a real business.
 
-## Deploy
-
-This project builds to a static folder (`dist/`). Deploy it to Cloudflare Pages, GitHub Pages, Netlify, Vercel or any static host.
-
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name=sailcay-b2b-open
-```
-
-Set `SITE_URL` to your deployed origin at build time if it differs from `https://sailcay-b2b-open.pages.dev`.
-
 ## Credit & license
 
 Code released under the [MIT License](./LICENSE). Demo photos are from Pexels (see [CREDITS.md](./CREDITS.md)); SailCay names, logos and brand assets remain the property of SailCay.
 
-This project is an independent frontend demo. For the full backend-enabled template, visit [SailCay](https://store-cay.pages.dev/?utm_source=sailcay_b2b_open&utm_medium=readme&utm_campaign=leadgen).
+Full backend capabilities, extra frontend styles, licensing and deployment support: [SailCay official site](https://sail.caydock.com).

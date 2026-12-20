@@ -6,7 +6,7 @@ import {
   type StoreSettingsPublic,
 } from "@lib/store-settings";
 import {
-  OFFICIAL_CONTACT_URL,
+  OFFICIAL_DEMO_URL_WITH_UTM,
   OFFICIAL_REPO_URL,
   OFFICIAL_SITE_URL_WITH_UTM,
 } from "@config/official";
@@ -140,9 +140,9 @@ const companyLinks = [
   <div class="page-width site-footer__bottom">
     <p>&copy; {currentYear} {storeName}. {t("footer.rights")}</p>
     <span class="site-footer__admin">
-      <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">Official site ↗</a>
+      <a href={OFFICIAL_DEMO_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">Pro demo ↗</a>
       ·
-      <a href={OFFICIAL_CONTACT_URL} target="_blank" rel="noopener noreferrer">Get the full template</a>
+      <a href={OFFICIAL_SITE_URL_WITH_UTM} target="_blank" rel="noopener noreferrer">SailCay official site</a>
       ·
       <a href={OFFICIAL_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
     </span>

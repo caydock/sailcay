@@ -8,7 +8,7 @@
 const storeConfig = {
   site: {
     /** Override with SITE_URL at build time when deploying to your own domain. */
-    url: "https://sailcay-b2b-open.pages.dev",
+    url: "https://sailcay.pages.dev",
     defaultLocale: "en",
   },
   brand: {
