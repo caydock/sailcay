@@ -58,6 +58,32 @@ npx wrangler deploy
 
 Set `SITE_URL` at build time if your deployed origin differs from `https://sailcay.pages.dev`.
 
+## Deploy with an AI prompt (no docs reading needed)
+
+Copy this prompt into Claude Code / Codex / Cursor / OpenCode, or let the AI assistant run it:
+
+```text
+You are the SailCay installation assistant. Deploy this template for me directly.
+
+First check my Cloudflare account:
+1. Run `npx wrangler whoami`.
+2. If I am not logged in, ask me whether I already have a Cloudflare account.
+   - If NO: ask me to create a free account at https://dash.cloudflare.com/sign-up (email verification only, no credit card). Wait until I confirm I signed up before continuing.
+   - If YES: run `npx wrangler login` and remind me to click Allow in the browser. If the browser cannot open, use `npx wrangler login --device`.
+3. Run `npx wrangler whoami` again before continuing.
+
+Then run:
+  git clone https://github.com/caydock/sailcay.git
+  cd sailcay
+  npm install
+  npm run build
+  npx wrangler deploy
+
+This is the lightweight frontend-only template: it does not include inquiry storage, email, admin, MCP or database features. Tell me the final deployed URL.
+```
+
+> Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://demo.sail.caydock.com/?style=industrial
+
 ## Customize
 
 | What | Where |
