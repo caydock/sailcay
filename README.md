@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logos/logo-dark.svg">
+    <img src="public/logos/logo-light.svg" alt="SailCay" width="360">
+  </picture>
+</p>
+
 # SailCay 开源版
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logos/logo-dark.svg">
+    <img src="public/logos/logo-light.svg" alt="SailCay" width="360">
+  </picture>
+</p>
+
 # SailCay Open Source
 
 **English | [中文](./README.md)**
