@@ -15,7 +15,7 @@
 
 > **Scope notice**  
 > This repository is the **SailCay lightweight storefront template**, providing the base template styles and static storefront pages.  
-> For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
+> For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://sail.caydock.com/pricing](https://sail.caydock.com/pricing)**  
 > Official site: [https://sail.caydock.com](https://sail.caydock.com) · Contact: [sail@caydock.com](mailto:sail@caydock.com)
 
 ## Template screenshots
@@ -42,7 +42,7 @@
 
 ## Upgrade to SailCay Pro
 
-This repository provides the pure static storefront template. For backend admin, inquiry storage, email notifications, MCP, multi-style themes and other full capabilities, upgrade to **SailCay Pro**: [https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)
+This repository provides the pure static storefront template. For backend admin, inquiry storage, email notifications, MCP, multi-style themes and other full capabilities, upgrade to **SailCay Pro**: [https://sail.caydock.com/pricing](https://sail.caydock.com/pricing)
 
 ## Quick start
 
@@ -95,10 +95,10 @@ Then run:
   npm run build
   npx wrangler deploy
 
-This is the SailCay lightweight storefront template; for inquiry storage, email, admin, MCP and database features, upgrade to SailCay Pro (https://demo.sail.caydock.com/?style=industrial). Tell me the final deployed URL.
+This is the SailCay lightweight storefront template; for inquiry storage, email, admin, MCP and database features, upgrade to SailCay Pro (https://sail.caydock.com/pricing). Tell me the final deployed URL.
 ```
 
-> Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://demo.sail.caydock.com/?style=industrial
+> Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://sail.caydock.com/pricing
 
 ## Customize
 

@@ -15,7 +15,7 @@
 
 > **范围说明**  
 > 本仓库是 **SailCay 轻量前台模板**，提供基础模板样式和静态前台页面。  
-> 如果需要后端、询盘、邮箱等完整能力，请升级 **SailCay Pro**：**[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)**  
+> 如果需要后端、询盘、邮箱等完整能力，请升级 **SailCay Pro**：**[https://sail.caydock.com/zh/pricing](https://sail.caydock.com/zh/pricing)**  
 > 官网：[https://sail.caydock.com](https://sail.caydock.com) · 联系邮箱：[sail@caydock.com](mailto:sail@caydock.com)
 
 ## 模板截图
@@ -42,7 +42,7 @@
 
 ## 升级 SailCay Pro
 
-本仓库提供纯静态前台模板。如果需要后端管理、询盘存储、邮箱通知、MCP、多主题切换等完整能力，请升级 **SailCay Pro**：[https://demo.sail.caydock.com/?style=industrial](https://demo.sail.caydock.com/?style=industrial)
+本仓库提供纯静态前台模板。如果需要后端管理、询盘存储、邮箱通知、MCP、多主题切换等完整能力，请升级 **SailCay Pro**：[https://sail.caydock.com/zh/pricing](https://sail.caydock.com/zh/pricing)
 
 ## 快速开始
 
@@ -95,11 +95,11 @@ npm install
 npm run build
 npx wrangler deploy
 
-注意：这是 SailCay 轻量前台模板；如需询盘存储、邮件、后台、MCP 和数据库等能力，可升级 SailCay Pro（https://demo.sail.caydock.com/?style=industrial）。
+注意：这是 SailCay 轻量前台模板；如需询盘存储、邮件、后台、MCP 和数据库等能力，可升级 SailCay Pro（https://sail.caydock.com/zh/pricing）。
 部署完成后告诉我最终访问地址。
 ```
 
-> 需要完整后端能力（后台收件箱、询盘持久化、邮件通知、MCP、多主题）？请使用 **SailCay Pro**：https://demo.sail.caydock.com/?style=industrial
+> 需要完整后端能力（后台收件箱、询盘持久化、邮件通知、MCP、多主题）？请使用 **SailCay Pro**：https://sail.caydock.com/zh/pricing
 
 ## 自定义
 
