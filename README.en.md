@@ -15,8 +15,8 @@
 
 > **Scope notice**  
 > This repository is the **SailCay lightweight storefront template**, providing the base template styles and static storefront pages.  
-> For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://sail.caydock.com/pricing](https://sail.caydock.com/pricing)**  
-> Official site: [https://sail.caydock.com](https://sail.caydock.com) · Contact: [sail@caydock.com](mailto:sail@caydock.com)
+> For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://sailcay.com/pricing](https://sailcay.com/pricing)**  
+> Official site: [https://sailcay.com](https://sailcay.com) · Contact: [sail@sailcay.com](mailto:sail@sailcay.com)
 
 ## Template screenshots
 
@@ -28,7 +28,7 @@
 
 ![RFQ inquiry list](docs/screenshots/inquiry.webp)
 
-> Screenshots show the SailCay B2B template pages with sample data; this repository ships the same base storefront style. For admin, inquiry persistence, email and MCP, upgrade to SailCay Pro.
+> Screenshots show the SailCay template pages with sample data; this repository ships the same base storefront style. For admin, inquiry persistence, email and MCP, upgrade to SailCay Pro.
 
 ## What is included
 
@@ -42,7 +42,7 @@
 
 ## Upgrade to SailCay Pro
 
-This repository provides the pure static storefront template. For backend admin, inquiry storage, email notifications, MCP, multi-style themes and other full capabilities, upgrade to **SailCay Pro**: [https://sail.caydock.com/pricing](https://sail.caydock.com/pricing)
+This repository provides the pure static storefront template. For backend admin, inquiry storage, email notifications, MCP, multi-style themes and other full capabilities, upgrade to **SailCay Pro**: [https://sailcay.com/pricing](https://sailcay.com/pricing)
 
 ## Quick start
 
@@ -95,10 +95,10 @@ Then run:
   npm run build
   npx wrangler deploy
 
-This is the SailCay lightweight storefront template; for inquiry storage, email, admin, MCP and database features, upgrade to SailCay Pro (https://sail.caydock.com/pricing). Tell me the final deployed URL.
+This is the SailCay lightweight storefront template; for inquiry storage, email, admin, MCP and database features, upgrade to SailCay Pro (https://sailcay.com/pricing). Tell me the final deployed URL.
 ```
 
-> Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://sail.caydock.com/pricing
+> Need the full backend (RFQ inbox, admin, email, MCP, multi-style themes)? Use **SailCay Pro**: https://sailcay.com/pricing
 
 ## Customize
 
@@ -118,4 +118,4 @@ All people, companies, testimonials and product claims in the demo data are **fi
 
 Code released under the [MIT License](./LICENSE). Demo photos are from Pexels (see [CREDITS.md](./CREDITS.md)); SailCay names, logos and brand assets remain the property of SailCay.
 
-Full backend capabilities, extra frontend styles, licensing and deployment support: [SailCay official site](https://sail.caydock.com).
+Full backend capabilities, extra frontend styles, licensing and deployment support: [SailCay official site](https://sailcay.com).

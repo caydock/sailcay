@@ -51,7 +51,7 @@ export function resolveContactInbox(
   return (
     settingsEmail?.trim() ||
     publicConfig.brand.contactEmail?.trim() ||
-    "sail@caydock.com"
+    "sail@sailcay.com"
   );
 }
 

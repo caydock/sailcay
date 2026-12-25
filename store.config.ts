@@ -1,8 +1,8 @@
 /**
- * SailCay B2B Open — demo site configuration.
+ * SailCay Open — demo site configuration.
  *
  * This open-source edition is frontend-only. Brand, contact and media settings
- * live here; the full SailCay B2B template adds D1/R2, admin, RFQ persistence
+ * live here; the full SailCay template adds D1/R2, admin, RFQ persistence
  * and Cloudflare Email notifications.
  */
 const storeConfig = {
@@ -12,10 +12,10 @@ const storeConfig = {
     defaultLocale: "en",
   },
   brand: {
-    name: "SailCay B2B",
+    name: "SailCay",
     tagline:
       "Reliable OEM/ODM manufacturing partner for global buyers — factory-direct pricing, strict quality control and on-time delivery.",
-    contactEmail: "sail@caydock.com",
+    contactEmail: "sail@sailcay.com",
     supportHours: "Mon–Sat, 9:00–18:00 (GMT+8)",
     phone: "",
     whatsapp: "",

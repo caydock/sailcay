@@ -22,7 +22,7 @@ if (!post) {
 const html = renderMarkdown(post.body);
 const pageTitle = post.seoTitle || post.title;
 const pageDescription =
-  post.seoDescription || post.excerpt || `Read ${post.title} on SailCay B2B.`;
+  post.seoDescription || post.excerpt || `Read ${post.title} on SailCay.`;
 
 const crumbs: BreadcrumbCrumb[] = [
   { name: "Home", href: "/" },
