@@ -16,7 +16,7 @@
 > **Scope notice**  
 > This repository is the **SailCay lightweight storefront template**, providing the base template styles and static storefront pages.  
 > For backend, inquiries, email and other full capabilities, upgrade to **SailCay Pro**: **[https://sailcay.com/pricing](https://sailcay.com/pricing)**  
-> Official site: [https://sailcay.com](https://sailcay.com) · Contact: [sail@sailcay.com](mailto:sail@sailcay.com)
+> Official site: [https://sailcay.com](https://sailcay.com) · Contact: [contact@sailcay.com](mailto:contact@sailcay.com)
 
 ## Template screenshots
 

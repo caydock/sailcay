@@ -15,7 +15,7 @@ const storeConfig = {
     name: "SailCay",
     tagline:
       "Reliable OEM/ODM manufacturing partner for global buyers — factory-direct pricing, strict quality control and on-time delivery.",
-    contactEmail: "sail@sailcay.com",
+    contactEmail: "contact@sailcay.com",
     supportHours: "Mon–Sat, 9:00–18:00 (GMT+8)",
     phone: "",
     whatsapp: "",

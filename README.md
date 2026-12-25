@@ -16,7 +16,7 @@
 > **范围说明**  
 > 本仓库是 **SailCay 轻量前台模板**，提供基础模板样式和静态前台页面。  
 > 如果需要后端、询盘、邮箱等完整能力，请升级 **SailCay Pro**：**[https://sailcay.com/zh/pricing](https://sailcay.com/zh/pricing)**  
-> 官网：[https://sailcay.com](https://sailcay.com) · 联系邮箱：[sail@sailcay.com](mailto:sail@sailcay.com)
+> 官网：[https://sailcay.com](https://sailcay.com) · 联系邮箱：[contact@sailcay.com](mailto:contact@sailcay.com)
 
 ## 模板截图
 
