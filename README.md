@@ -7,7 +7,7 @@
 
 # SailCay
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SailCay/sailcay)
 
 **轻量、纯前台的 B2B 外贸网站模板**，基于 Astro + Tailwind CSS 构建。Fork 后替换示例内容，即可部署一个高速的静态产品目录 + RFQ 落地站。
 
@@ -89,7 +89,7 @@ npx wrangler deploy
 3. 再次运行 `npx wrangler whoami`，确认登录成功后再继续。
 
 然后执行：
-git clone https://github.com/caydock/sailcay.git
+git clone https://github.com/SailCay/sailcay.git
 cd sailcay
 npm install
 npm run build

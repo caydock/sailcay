@@ -9,7 +9,7 @@
 
 **English | [中文](./README.md)**
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/caydock/sailcay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SailCay/sailcay)
 
 **Lightweight, frontend-only B2B website template** built with Astro and Tailwind CSS. Fork it, replace the demo content, and deploy a fast static catalog + RFQ landing site anywhere.
 
@@ -89,7 +89,7 @@ First check my Cloudflare account:
 3. Run `npx wrangler whoami` again before continuing.
 
 Then run:
-  git clone https://github.com/caydock/sailcay.git
+  git clone https://github.com/SailCay/sailcay.git
   cd sailcay
   npm install
   npm run build

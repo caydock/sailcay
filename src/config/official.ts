@@ -14,4 +14,4 @@ export const OFFICIAL_CONTACT_URL = `${OFFICIAL_BASE}/contact?${UTM}`;
 export const OFFICIAL_DEMO_URL = "https://demo.sailcay.com/";
 export const OFFICIAL_DEMO_URL_WITH_UTM =
   `${OFFICIAL_DEMO_URL}?style=industrial&utm_source=sailcay_site&utm_medium=open_source&utm_campaign=pro_demo`;
-export const OFFICIAL_REPO_URL = "https://github.com/caydock/sailcay";
+export const OFFICIAL_REPO_URL = "https://github.com/SailCay/sailcay";
